@@ -2,960 +2,2143 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
-<title>ArtChain - Collaborative Drawing Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>ArtChain | Professional Collaborative Drawing</title>
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
+  /* ==========================================================================
+     1. DESIGN TOKENS & RESET
+     ========================================================================== */
   :root {
-    --bg: #0a0a0f; --surface: #14141f; --surface-light: #1f1f2e; --surface-lighter: #2a2a3d;
-    --primary: #6366f1; --primary-hover: #818cf8; --secondary: #ec4899;
-    --text: #f1f5f9; --text-dim: #94a3b8; --text-dimmer: #64748b;
-    --success: #22c55e; --danger: #ef4444; --warning: #f59e0b;
-    --border: rgba(99,102,241,0.2); --shadow: rgba(0,0,0,0.3); --shadow-lg: rgba(0,0,0,0.5);
+    --color-bg: #0f172a;
+    --color-surface: #1e293b;
+    --color-surface-elevated: #334155;
+    --color-border: #475569;
+    --color-border-focus: #6366f1;
+    
+    --color-primary: #6366f1;
+    --color-primary-hover: #4f46e5;
+    --color-primary-light: rgba(99, 102, 241, 0.15);
+    
+    --color-success: #10b981;
+    --color-warning: #f59e0b;
+    --color-danger: #ef4444;
+    
+    --color-text: #f8fafc;
+    --color-text-muted: #94a3b8;
+    --color-text-dim: #64748b;
+    
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.3);
+    
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    
+    --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; overflow: hidden; }
-  body {
-    background: var(--bg); color: var(--text);
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background-image: radial-gradient(at 20% 30%, rgba(99,102,241,0.08) 0px, transparent 50%), radial-gradient(at 80% 70%, rgba(236,72,153,0.08) 0px, transparent 50%);
-  }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
-  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-  @keyframes glowPulse { 0%, 100% { box-shadow: 0 0 30px rgba(99,102,241,0.4); } 50% { box-shadow: 0 0 60px rgba(99,102,241,0.8); } }
-  @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
-  @keyframes slideInRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
-  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-  @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ==========================================================================
+     2. UTILITY CLASSES & ANIMATIONS
+     ========================================================================== */
   .hidden { display: none !important; }
-  .container { width: 100%; max-width: 600px; padding: 60px 24px; margin: 0 auto; animation: fadeIn 0.6s ease; }
-  .logo { font-size: 72px; font-weight: 900; letter-spacing: -3px; margin-bottom: 16px; text-align: center; background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f472b6 100%); background-size: 200% 200%; animation: gradientShift 3s ease infinite, float 3s ease-in-out infinite; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .subtitle { color: var(--text-dim); font-size: 18px; margin-bottom: 60px; text-align: center; animation: fadeIn 0.6s ease 0.2s both; }
-  
-  .btn { background: linear-gradient(135deg, var(--primary), var(--primary-hover)); color: white; border: none; border-radius: 12px; padding: 16px 32px; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s; width: 100%; margin-top: 12px; box-shadow: 0 4px 20px rgba(99,102,241,0.3); position: relative; overflow: hidden; }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.5); }
-  .btn:active { transform: translateY(0) scale(0.98); }
-  .btn-secondary { background: var(--surface-light); box-shadow: 0 4px 20px var(--shadow); }
-  .btn-secondary:hover { background: var(--surface-lighter); }
-  .btn-small { padding: 10px 18px; font-size: 14px; }
-  .btn-success { background: linear-gradient(135deg, var(--success), #16a34a); }
+  .flex { display: flex; }
+  .flex-col { flex-direction: column; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .justify-center { justify-content: center; }
+  .gap-2 { gap: 0.5rem; }
+  .gap-4 { gap: 1rem; }
+  .w-full { width: 100%; }
+  .text-center { text-align: center; }
+  .text-muted { color: var(--color-text-muted); }
+  .text-sm { font-size: 0.875rem; }
+  .font-semibold { font-weight: 600; }
+  .font-bold { font-weight: 700; }
+  .uppercase { text-transform: uppercase; }
+  .tracking-wide { letter-spacing: 0.05em; }
 
-  .lobby-btn { background: linear-gradient(135deg, var(--surface), var(--surface-light)); border: 2px solid var(--border); border-radius: 16px; padding: 40px; cursor: pointer; transition: all 0.3s; margin-bottom: 20px; text-align: center; }
-  .lobby-btn:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 12px 40px rgba(99,102,241,0.3); }
-  .lobby-btn h3 { font-size: 28px; margin-bottom: 12px; }
-  .lobby-btn p { color: var(--text-dim); font-size: 16px; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-  .input-group { text-align: left; margin-bottom: 24px; }
-  .input-group label { display: block; font-size: 14px; font-weight: 700; color: var(--text-dim); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .input-group input, .input-group select, .input-group textarea { width: 100%; background: var(--surface); border: 2px solid var(--border); color: var(--text); padding: 16px 20px; border-radius: 12px; font-size: 16px; font-weight: 600; outline: none; transition: all 0.3s; font-family: inherit; }
-  .input-group input:focus, .input-group select:focus, .input-group textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(99,102,241,0.1); }
-  .input-group textarea { resize: none; min-height: 120px; }
+  @keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
 
-  .slider-container { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
-  .slider-container input[type="range"] { flex: 1; accent-color: var(--primary); height: 8px; cursor: pointer; }
-  .slider-value { font-size: 18px; font-weight: 700; color: var(--primary); min-width: 60px; text-align: right; font-variant-numeric: tabular-nums; }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+  }
 
-  .room-code-display { background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(236,72,153,0.15)); border: 2px solid rgba(99,102,241,0.3); border-radius: 16px; padding: 40px; text-align: center; margin-bottom: 32px; animation: glowPulse 2s ease-in-out infinite; }
-  .room-code-display .label { font-size: 14px; color: var(--text-dim); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
-  .room-code-display .code { font-size: 56px; font-weight: 900; letter-spacing: 6px; color: var(--primary); text-shadow: 0 0 20px rgba(99,102,241,0.5); }
+  .animate-fade-in { animation: fadeIn 0.4s var(--transition-base) forwards; }
+  .animate-slide-left { animation: slideInLeft 0.4s var(--transition-base) forwards; }
 
-  .player-item { background: var(--surface); border-radius: 12px; padding: 16px 20px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); animation: slideInLeft 0.4s ease; }
-  .player-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
-  .player-name { font-weight: 600; flex: 1; }
+  /* ==========================================================================
+     3. LAYOUT & CONTAINERS
+     ========================================================================== */
+  .app-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+  }
 
-  .notification { position: fixed; top: 24px; right: 24px; background: var(--surface); border: 2px solid var(--primary); border-radius: 12px; padding: 16px 24px; box-shadow: 0 8px 30px var(--shadow-lg); z-index: 1000; animation: slideInRight 0.4s ease; max-width: 400px; }
-  .notification.error { border-color: var(--danger); }
-  .notification.success { border-color: var(--success); }
-  .notification.warning { border-color: var(--warning); }
+  .view-container {
+    width: 100%;
+    max-width: 500px;
+    animation: fadeIn 0.5s var(--transition-base);
+  }
 
-  #game-ui { width: 100%; height: 100vh; display: flex; animation: fadeIn 0.5s ease; }
-  .left-panel { width: 280px; background: var(--surface); padding: 20px; display: flex; flex-direction: column; gap: 16px; border-right: 1px solid var(--border); overflow-y: auto; animation: slideInLeft 0.5s ease; }
-  .left-panel::-webkit-scrollbar { width: 6px; }
-  .left-panel::-webkit-scrollbar-thumb { background: var(--surface-lighter); border-radius: 3px; }
-  .panel-section { background: var(--surface-light); border-radius: 12px; padding: 16px; }
-  .panel-section h4 { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; font-weight: 700; }
+  .game-layout {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
 
-  .tool-item { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--surface); border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; }
-  .tool-item:hover { background: var(--surface-lighter); transform: translateX(4px); }
-  .tool-item.active { border-color: var(--primary); background: rgba(99,102,241,0.1); }
-  .tool-item .icon { font-size: 20px; width: 24px; text-align: center; }
-  .tool-item .label { font-weight: 600; flex: 1; }
-  .tool-item .shortcut { font-size: 11px; color: var(--text-dimmer); background: var(--surface-lighter); padding: 2px 6px; border-radius: 4px; }
+  /* ==========================================================================
+     4. TYPOGRAPHY & HEADINGS
+     ========================================================================== */
+  .brand-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f472b6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
 
-  .color-wheel-container { position: relative; width: 100%; aspect-ratio: 1; margin-top: 12px; }
-  #colorWheelCanvas { width: 100%; height: 100%; border-radius: 50%; cursor: crosshair; border: 3px solid var(--surface); box-shadow: 0 4px 20px var(--shadow); transition: transform 0.2s; }
-  #colorWheelCanvas:hover { transform: scale(1.02); }
-  .color-preview-large { width: 60px; height: 60px; border-radius: 50%; margin: 12px auto 0; border: 3px solid var(--surface); box-shadow: 0 4px 20px var(--shadow); transition: all 0.3s; }
-  .color-preview-large:hover { transform: scale(1.1); }
+  .brand-subtitle {
+    color: var(--color-text-muted);
+    font-size: 1.125rem;
+    text-align: center;
+    margin-bottom: 3rem;
+  }
 
-  .canvas-area { flex: 1; display: flex; flex-direction: column; background: #ffffff; position: relative; }
-  .top-bar { background: var(--surface); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
-  .timer-display { font-size: 32px; font-weight: 900; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; transition: all 0.3s; }
-  .timer-display.warning { -webkit-text-fill-color: var(--warning); }
-  .timer-display.danger { -webkit-text-fill-color: var(--danger); animation: pulse 0.5s ease-in-out infinite; }
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--color-text);
+  }
 
-  .prompt-banner { background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(236,72,153,0.1)); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin: 12px 24px; animation: slideInLeft 0.5s ease; }
-  .prompt-banner .lbl { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; font-weight: 700; }
-  .prompt-banner .txt { font-size: 18px; font-weight: 700; line-height: 1.4; }
-  .prompt-banner .author { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+  .section-desc {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
 
-  .canvas-container { flex: 1; position: relative; cursor: none; margin: 12px 24px; border-radius: 12px; overflow: hidden; border: 2px solid var(--border); background: #ffffff; box-shadow: 0 4px 20px var(--shadow); }
-  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-  .brush-cursor { position: fixed; pointer-events: none; border: 2px solid rgba(0,0,0,0.5); border-radius: 50%; z-index: 1000; display: none; background: rgba(255,255,255,0.1); transition: width 0.1s, height 0.1s; }
-  .pause-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(8px); animation: fadeIn 0.3s ease; }
-  .pause-overlay h2 { font-size: 64px; color: white; text-shadow: 0 0 40px rgba(255,255,255,0.5); animation: pulse 1s ease-in-out infinite; }
+  /* ==========================================================================
+     5. COMPONENTS: BUTTONS
+     ========================================================================== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+  }
 
-  .prompt-screen { width: 100%; max-width: 600px; padding: 60px 24px; margin: 0 auto; animation: scaleIn 0.5s ease; }
-  .prompt-timer { font-size: 64px; font-weight: 900; text-align: center; margin-bottom: 24px; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: pulse 1s ease-in-out infinite; }
-  .prompt-input { width: 100%; background: var(--surface); border: 2px solid var(--border); color: var(--text); padding: 20px; border-radius: 16px; font-size: 18px; font-family: inherit; resize: none; outline: none; transition: all 0.3s; min-height: 150px; }
-  .prompt-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(99,102,241,0.1); }
-  .char-counter { text-align: right; font-size: 12px; color: var(--text-dim); margin-top: 6px; font-weight: 600; }
-  .char-counter.warning { color: var(--warning); }
-  .char-counter.danger { color: var(--danger); }
+  .btn-primary {
+    background-color: var(--color-primary);
+    color: white;
+    box-shadow: var(--shadow-md), 0 0 15px rgba(99, 102, 241, 0.2);
+  }
 
-  .reveal-screen { width: 100%; max-width: 1200px; padding: 40px 24px; margin: 0 auto; animation: fadeIn 0.6s ease; overflow-y: auto; height: 100vh; }
-  .reveal-header { text-align: center; margin-bottom: 48px; }
-  .reveal-header h2 { font-size: 48px; margin-bottom: 12px; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .reveal-card { background: var(--surface); border-radius: 16px; padding: 24px; margin-bottom: 24px; border: 1px solid var(--border); animation: fadeIn 0.6s ease; }
-  .reveal-image { width: 100%; background: #fff; border-radius: 12px; border: 2px solid var(--border); margin-bottom: 16px; box-shadow: 0 4px 20px var(--shadow); }
+  .btn-primary:hover {
+    background-color: var(--color-primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lg), 0 0 20px rgba(99, 102, 241, 0.3);
+  }
 
-  @media (max-width: 768px) {
-    .left-panel { width: 100%; height: auto; max-height: 200px; border-right: none; border-bottom: 1px solid var(--border); }
-    #game-ui { flex-direction: column; }
-    .logo { font-size: 48px; }
-    .room-code-display .code { font-size: 36px; }
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .btn-secondary {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--color-surface-elevated);
+    border-color: var(--color-text-muted);
+  }
+
+  .btn-ghost {
+    background-color: transparent;
+    color: var(--color-text-muted);
+  }
+
+  .btn-ghost:hover {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    width: auto;
+  }
+
+  .lobby-action-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    margin-bottom: 1rem;
+    cursor: pointer;
+    transition: all var(--transition-base);
+    text-align: left;
+  }
+
+  .lobby-action-card:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-surface-elevated);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .lobby-action-card h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--color-text);
+  }
+
+  .lobby-action-card p {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+
+  /* ==========================================================================
+     6. COMPONENTS: FORMS & INPUTS
+     ========================================================================== */
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.875rem 1rem;
+    color: var(--color-text);
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all var(--transition-fast);
+    outline: none;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px var(--color-primary-light);
+  }
+
+  .form-textarea {
+    resize: none;
+    min-height: 120px;
+    line-height: 1.6;
+  }
+
+  .input-with-action {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .input-with-action .form-input {
+    flex: 1;
+  }
+
+  /* ==========================================================================
+     7. COMPONENTS: SLIDERS
+     ========================================================================== */
+  .slider-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .slider-track {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    background-color: var(--color-surface-elevated);
+    border-radius: 3px;
+    outline: none;
+  }
+
+  .slider-track::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: var(--color-primary);
+    cursor: pointer;
+    border: 2px solid var(--color-bg);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-fast);
+  }
+
+  .slider-track::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  .slider-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    min-width: 60px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ==========================================================================
+     8. GAME UI: SIDEBAR & CANVAS
+     ========================================================================== */
+  .game-sidebar {
+    width: 300px;
+    background-color: var(--color-surface);
+    border-right: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    gap: 1.5rem;
+    overflow-y: auto;
+    z-index: 10;
+  }
+
+  .sidebar-section {
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+  }
+
+  .sidebar-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  .tool-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.75rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .tool-btn:hover {
+    background-color: var(--color-surface-elevated);
+    color: var(--color-text);
+  }
+
+  .tool-btn.active {
+    background-color: var(--color-primary-light);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .tool-icon {
+    font-size: 1.25rem;
+  }
+
+  .color-picker-wrapper {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .wheel-container {
+    flex: 1;
+    aspect-ratio: 1;
+    position: relative;
+  }
+
+  #colorWheelCanvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    cursor: crosshair;
+    border: 2px solid var(--color-border);
+    background-color: var(--color-bg);
+  }
+
+  .lightness-slider-container {
+    width: 24px;
+    height: 100%;
+    position: relative;
+    cursor: pointer;
+    border-radius: 12px;
+    border: 2px solid var(--color-border);
+    overflow: hidden;
+  }
+
+  #lightnessCanvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+  }
+
+  .color-preview-box {
+    width: 100%;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    margin-top: 0.75rem;
+    background-color: #000000;
+    transition: background-color var(--transition-fast);
+  }
+
+  .hex-input-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .hex-input-group span {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  .hex-input-group input {
+    flex: 1;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    padding: 0.5rem;
+    border-radius: var(--radius-sm);
+    font-family: monospace;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    outline: none;
+  }
+
+  .hex-input-group input:focus {
+    border-color: var(--color-primary);
+  }
+
+  .game-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
+    position: relative;
+  }
+
+  .game-header {
+    height: 70px;
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+  }
+
+  .timer-display {
+    font-size: 2rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .timer-display.warning { color: var(--color-warning); }
+  .timer-display.danger { 
+    color: var(--color-danger); 
+    animation: pulse-ring 1.5s infinite; 
+  }
+
+  .prompt-display-bar {
+    background-color: var(--color-primary-light);
+    border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+    padding: 1rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .prompt-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .prompt-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .prompt-author {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .canvas-wrapper {
+    flex: 1;
+    position: relative;
+    margin: 1.5rem;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--color-border);
+    background-color: #ffffff;
+    cursor: crosshair;
+  }
+
+  #drawCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  .brush-cursor {
+    position: fixed;
+    pointer-events: none;
+    border: 2px solid rgba(0, 0, 0, 0.6);
+    border-radius: 50%;
+    z-index: 1000;
+    display: none;
+    background-color: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.1s, height 0.1s;
+  }
+
+  .pause-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.9);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    color: white;
+  }
+
+  .pause-overlay h2 {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+  }
+
+  /* ==========================================================================
+     9. COMPONENTS: NOTIFICATIONS & MODALS
+     ========================================================================== */
+  .notification-container {
+    position: fixed;
+    top: 1.5rem;
+    right: 1.5rem;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .notification {
+    background-color: var(--color-surface);
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.5rem;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 300px;
+    animation: slideInLeft 0.3s var(--transition-base);
+  }
+
+  .notification.success { border-left-color: var(--color-success); }
+  .notification.error { border-left-color: var(--color-danger); }
+  .notification.warning { border-left-color: var(--color-warning); }
+
+  .notification-text {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  /* ==========================================================================
+     10. REVEAL SCREEN
+     ========================================================================== */
+  .reveal-container {
+    width: 100%;
+    max-width: 1000px;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 3rem 2rem;
+    margin: 0 auto;
+  }
+
+  .reveal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  .reveal-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: fadeIn 0.5s var(--transition-base);
+  }
+
+  .reveal-image-wrapper {
+    width: 100%;
+    aspect-ratio: 4/3;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--color-border);
+    position: relative;
+  }
+
+  .reveal-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .reveal-info {
+    padding: 1.5rem;
+  }
+
+  .reveal-prompt {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+  }
+
+  .reveal-meta {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin-bottom: 1rem;
+  }
+
+  /* ==========================================================================
+     11. RESPONSIVE DESIGN
+     ========================================================================== */
+  @media (max-width: 1024px) {
+    .game-layout {
+      flex-direction: column;
+    }
+    .game-sidebar {
+      width: 100%;
+      height: auto;
+      max-height: 250px;
+      border-right: none;
+      border-bottom: 1px solid var(--color-border);
+      flex-direction: row;
+      flex-wrap: wrap;
+      padding: 1rem;
+      gap: 1rem;
+    }
+    .sidebar-section {
+      flex: 1;
+      min-width: 200px;
+    }
+    .canvas-wrapper {
+      margin: 1rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .brand-title { font-size: 2.5rem; }
+    .reveal-grid { grid-template-columns: 1fr; }
+    .game-header { padding: 0 1rem; }
+    .timer-display { font-size: 1.5rem; }
   }
 </style>
 </head>
 <body>
 
-<!-- LOBBY -->
-<div class="container" id="lobby">
-  <div class="logo">ArtChain</div>
-  <div class="subtitle">Collaborative drawing game with friends</div>
-  <div class="lobby-btn" id="singlePlayerBtn"><h3>🎨 Single Player</h3><p>Practice drawing with custom prompts</p></div>
-  <div class="lobby-btn" id="createRoomBtn"><h3>🎮 Create Room</h3><p>Start a multiplayer game with friends</p></div>
-  <div class="lobby-btn" id="joinRoomBtn"><h3>🚪 Join Room</h3><p>Enter a code to join an existing game</p></div>
-</div>
+<!-- NOTIFICATION CONTAINER -->
+<div class="notification-container" id="notificationContainer"></div>
 
-<!-- SINGLE PLAYER SETUP -->
-<div class="container hidden" id="single-setup">
-  <h2 style="text-align:center; margin-bottom:8px; animation: fadeInDown 0.5s ease;">Single Player Mode</h2>
-  <div class="subtitle" style="animation: fadeIn 0.5s ease 0.1s both;">Set up your drawing session</div>
-  <div class="input-group">
-    <label>Drawing Time (30 seconds - 15 minutes)</label>
-    <div class="slider-container">
-      <input type="range" id="soloTimeSlider" min="30" max="900" step="30" value="120"/>
-      <div class="slider-value" id="soloTimeValue">2:00</div>
+<!-- LOBBY VIEW -->
+<div class="app-container" id="view-lobby">
+  <div class="view-container text-center">
+    <h1 class="brand-title">ArtChain</h1>
+    <p class="brand-subtitle">Professional collaborative drawing and deduction</p>
+    
+    <div class="lobby-action-card" onclick="app.navigate('view-solo-setup')">
+      <h3>🎨 Single Player Practice</h3>
+      <p>Hone your skills with custom prompts and no time pressure on setup.</p>
     </div>
-  </div>
-  <button class="btn" id="startSoloBtn">Start Drawing</button>
-  <button class="btn btn-secondary" id="soloBackBtn">Back to Lobby</button>
-</div>
-
-<!-- PROMPT SCREEN -->
-<div class="prompt-screen hidden" id="prompt-screen">
-  <div class="prompt-timer" id="promptTimer">30</div>
-  <h2 style="text-align:center; margin-bottom:8px;">Write Your Prompt</h2>
-  <div class="subtitle">Be creative! The timer will auto-submit in multiplayer.</div>
-  <textarea class="prompt-input" id="promptInput" maxlength="250" placeholder="Describe what should be drawn..."></textarea>
-  <div class="char-counter"><span id="charCount">0</span>/250 characters</div>
-  <button class="btn btn-secondary" id="autoPromptBtn" style="margin-top:16px;">🎲 Auto Generate Prompt</button>
-  <button class="btn" id="confirmPromptBtn" style="margin-top:12px;">Confirm & Lock In</button>
-</div>
-
-<!-- CREATE ROOM -->
-<div class="container hidden" id="create-screen">
-  <h2 style="text-align:center; margin-bottom:8px; animation: fadeInDown 0.5s ease;">Create a Room</h2>
-  <div class="subtitle" style="animation: fadeIn 0.5s ease 0.1s both;">Set up your multiplayer game</div>
-  <div class="input-group">
-    <label>Your Name</label>
-    <input type="text" id="createName" placeholder="Enter your name" maxlength="15"/>
-  </div>
-  <div class="input-group">
-    <label>Room Code (case-insensitive)</label>
-    <input type="text" id="createCode" placeholder="Enter or generate a code" maxlength="20"/>
-    <button class="btn btn-small btn-secondary" id="generateCodeBtn" style="margin-top:8px;">🎲 Generate Random Code</button>
-  </div>
-  <div class="input-group">
-    <label>Drawing Time (30 seconds - 5 minutes)</label>
-    <div class="slider-container">
-      <input type="range" id="multiTimeSlider" min="30" max="300" step="30" value="60"/>
-      <div class="slider-value" id="multiTimeValue">1:00</div>
+    
+    <div class="lobby-action-card" onclick="app.navigate('view-create')">
+      <h3>🎮 Host a Session</h3>
+      <p>Create a private room and share the code with your team.</p>
     </div>
-  </div>
-  <button class="btn" id="createRoomSubmit">Create Room</button>
-  <button class="btn btn-secondary" id="createBack">Back to Lobby</button>
-</div>
-
-<!-- JOIN ROOM -->
-<div class="container hidden" id="join-screen">
-  <h2 style="text-align:center; margin-bottom:8px; animation: fadeInDown 0.5s ease;">Join a Room</h2>
-  <div class="subtitle" style="animation: fadeIn 0.5s ease 0.1s both;">Enter the code from the host</div>
-  <div class="input-group">
-    <label>Your Name</label>
-    <input type="text" id="joinName" placeholder="Enter your name" maxlength="15"/>
-  </div>
-  <div class="input-group">
-    <label>Room Code (case-insensitive)</label>
-    <input type="text" id="joinCode" placeholder="Enter room code" maxlength="20"/>
-  </div>
-  <button class="btn" id="joinRoomSubmit">Join Room</button>
-  <button class="btn btn-secondary" id="joinBack">Back to Lobby</button>
-</div>
-
-<!-- WAITING ROOM -->
-<div class="container hidden" id="waiting-room">
-  <div class="room-code-display">
-    <div class="label">Room Code</div>
-    <div class="code" id="roomCodeDisplay">-----</div>
-  </div>
-  <h3 style="margin-bottom:16px; color:var(--text-dim);">Players (<span id="playerCount">1</span>)</h3>
-  <div id="playersList"></div>
-  <button class="btn hidden" id="startGameBtn">Start Game</button>
-  <button class="btn btn-secondary" id="waitingBackBtn" style="margin-top:12px;">Leave Room</button>
-</div>
-
-<!-- GAME UI -->
-<div id="game-ui" class="hidden">
-  <div class="left-panel">
-    <div class="panel-section">
-      <h4>Drawing Tools</h4>
-      <div class="tool-item active" data-tool="brush"><span class="icon">🖌️</span><span class="label">Brush</span><span class="shortcut">B</span></div>
-      <div class="tool-item" data-tool="eraser"><span class="icon">🧽</span><span class="label">Eraser</span><span class="shortcut">E</span></div>
-      <div class="tool-item" data-tool="fill"><span class="icon">🪣</span><span class="label">Fill Bucket</span><span class="shortcut">F</span></div>
-      <div class="tool-item" data-tool="shape"><span class="icon">⬜</span><span class="label">Shapes</span><span class="shortcut">S</span></div>
-      <div class="tool-item" data-tool="picker"><span class="icon">💧</span><span class="label">Color Picker</span><span class="shortcut">I</span></div>
+    
+    <div class="lobby-action-card" onclick="app.navigate('view-join')">
+      <h3>🚪 Join a Session</h3>
+      <p>Enter a room code to collaborate with the host.</p>
     </div>
-    <div class="panel-section">
-      <h4>Brush Size</h4>
+ 9  </div>
+</div>
+
+<!-- SOLO SETUP VIEW -->
+<div class="app-container hidden" id="view-solo-setup">
+  <div class="view-container">
+    <h2 class="section-title text-center">Single Player Setup</h2>
+    <p class="section-desc">Configure your practice session parameters.</p>
+    
+    <div class="form-group">
+      <label class="form-label">Drawing Duration</label>
       <div class="slider-container">
-        <input type="range" id="brushSize" min="1" max="50" value="5"/>
-        <div class="slider-value" id="brushSizeVal">5px</div>
+        <input type="range" class="slider-track" id="soloTimeSlider" min="30" max="900" step="30" value="120">
+        <span class="slider-value" id="soloTimeValue">2:00</span>
       </div>
     </div>
-    <div class="panel-section">
-      <h4>Transparency</h4>
-      <div class="slider-container">
-        <input type="range" id="transparency" min="10" max="100" value="100"/>
-        <div class="slider-value" id="transparencyVal">100%</div>
+    
+    <button class="btn btn-primary" onclick="app.startSolo()">Begin Practice</button>
+    <button class="btn btn-ghost" style="margin-top: 0.5rem;" onclick="app.navigate('view-lobby')">Return to Lobby</button>
+  </div>
+</div>
+
+<!-- CREATE ROOM VIEW -->
+<div class="app-container hidden" id="view-create">
+  <div class="view-container">
+    <h2 class="section-title text-center">Host a Session</h2>
+    <p class="section-desc">Set up the environment for your collaborators.</p>
+    
+    <div class="form-group">
+      <label class="form-label">Your Name</label>
+      <input type="text" class="form-input" id="createName" placeholder="Enter your display name" maxlength="20">
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">Room Code</label>
+      <div class="input-with-action">
+        <input type="text" class="form-input" id="createCode" placeholder="e.g., ALPHA-99" maxlength="20" style="text-transform: uppercase;">
+        <button class="btn btn-secondary btn-sm" onclick="app.generateCode()">Generate</button>
       </div>
     </div>
-    <div class="panel-section">
-      <h4>Eraser Size</h4>
+    
+    <div class="form-group">
+      <label class="form-label">Drawing Duration</label>
       <div class="slider-container">
-        <input type="range" id="eraserSize" min="5" max="100" value="10"/>
-        <div class="slider-value" id="eraserSizeVal">10px</div>
+        <input type="range" class="slider-track" id="multiTimeSlider" min="30" max="300" step="30" value="60">
+        <span class="slider-value" id="multiTimeValue">1:00</span>
       </div>
     </div>
-    <div class="panel-section">
-      <h4>Shape Type</h4>
-      <select id="shapeSelect" style="width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:10px; border-radius:8px;">
-        <option value="rect">Rectangle</option><option value="circle">Circle</option><option value="line">Line</option><option value="triangle">Triangle</option>
+    
+    <button class="btn btn-primary" onclick="app.createRoom()">Create Room</button>
+    <button class="btn btn-ghost" style="margin-top: 0.5rem;" onclick="app.navigate('view-lobby')">Return to Lobby</button>
+  </div>
+</div>
+
+<!-- JOIN ROOM VIEW -->
+<div class="app-container hidden" id="view-join">
+  <div class="view-container">
+    <h2 class="section-title text-center">Join Session</h2>
+    <p class="section-desc">Connect to an existing collaborative workspace.</p>
+    
+    <div class="form-group">
+      <label class="form-label">Your Name</label>
+      <input type="text" class="form-input" id="joinName" placeholder="Enter your display name" maxlength="20">
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">Room Code</label>
+      <input type="text" class="form-input" id="joinCode" placeholder="Enter the host's code" maxlength="20" style="text-transform: uppercase;">
+    </div>
+    
+    <button class="btn btn-primary" onclick="app.joinRoom()">Connect to Room</button>
+    <button class="btn btn-ghost" style="margin-top: 0.5rem;" onclick="app.navigate('view-lobby')">Return to Lobby</button>
+  </div>
+</div>
+
+<!-- WAITING ROOM VIEW -->
+<div class="app-container hidden" id="view-waiting">
+  <div class="view-container text-center">
+    <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2rem; animation: pulse-ring 2s infinite;">
+      <div class="form-label" style="margin-bottom: 0.5rem;">SESSION CODE</div>
+      <div style="font-size: 3rem; font-weight: 800; color: var(--color-primary); letter-spacing: 0.1em;" id="waitingRoomCode">----</div>
+    </div>
+    
+    <h3 class="section-title" style="margin-bottom: 1rem;">Connected Players (<span id="playerCount">1</span>)</h3>
+    <div id="playerList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; text-align: left;">
+      <!-- Players injected here -->
+    </div>
+    
+    <button class="btn btn-primary hidden" id="startSessionBtn" onclick="app.startMultiplayerGame()">Launch Session</button>
+    <button class="btn btn-secondary" style="margin-top: 0.5rem;" onclick="app.leaveRoom()">Abort Session</button>
+  </div>
+</div>
+
+<!-- PROMPT VIEW -->
+<div class="app-container hidden" id="view-prompt">
+  <div class="view-container">
+    <div class="text-center" style="margin-bottom: 2rem;">
+      <div class="timer-display justify-center" id="promptTimer" style="font-size: 4rem; margin-bottom: 1rem;">30</div>
+      <h2 class="section-title">Define the Prompt</h2>
+      <p class="section-desc">Describe what should be drawn. This will be passed to the next player.</p>
+    </div>
+    
+    <div class="form-group">
+      <textarea class="form-textarea" id="promptInput" maxlength="250" placeholder="e.g., A cyberpunk cat eating ramen in Neo-Tokyo..."></textarea>
+      <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
+        <button class="btn btn-ghost btn-sm" onclick="app.autoGeneratePrompt()" style="width: auto; padding-left: 0;">🎲 Auto-Generate</button>
+        <span class="text-sm text-muted"><span id="charCount">0</span>/250</span>
+      </div
+    </div>
+    
+    <button class="btn btn-primary" onclick="app.submitPrompt()">Lock In Prompt</button>
+  </div>
+</div>
+
+<!-- GAME VIEW -->
+<div class="game-layout hidden" id="view-game">
+  <aside class="game-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">Instrument</div>
+      <div class="tool-grid">
+        <button class="tool-btn active" data-tool="brush" onclick="app.setTool('brush')">
+          <span class="tool-icon">🖌️</span>
+          <span>Brush</span>
+        </button>
+        <button class="tool-btn" data-tool="eraser" onclick="app.setTool('eraser')">
+          <span class="tool-icon">🧽</span>
+          <span>Eraser</span>
+        </button>
+        <button class="tool-btn" data-tool="fill" onclick="app.setTool('fill')">
+          <span class="tool-icon">🪣</span>
+          <span>Fill</span>
+        </button>
+        <button class="tool-btn" data-tool="shape" onclick="app.setTool('shape')">
+          <span class="tool-icon">⬜</span>
+          <span>Shape</span>
+        </button>
+        <button class="tool-btn" data-tool="picker" onclick="app.setTool('picker')">
+          <span class="tool-icon">💧</span>
+          <span>Pick</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Properties</div>
+      <div style="margin-bottom: 1rem;">
+        <div class="form-label" style="font-size: 0.7rem; margin-bottom: 0.25rem;">Brush Size: <span id="brushSizeVal">5</span>px</div>
+        <input type="range" class="slider-track" id="brushSize" min="1" max="50" value="5" oninput="app.updateBrushSize(this.value)">
+      </div>
+      <div style="margin-bottom: 1rem;">
+        <div class="form-label" style="font-size: 0.7rem; margin-bottom: 0.25rem;">Opacity: <span id="opacityVal">100</span>%</div>
+        <input type="range" class="slider-track" id="opacity" min="10" max="100" value="100" oninput="app.updateOpacity(this.value)">
+      </div>
+      <div>
+        <div class="form-label" style="font-size: 0.7rem; margin-bottom: 0.25rem;">Eraser Size: <span id="eraserSizeVal">10</span>px</div>
+        <input type="range" class="slider-track" id="eraserSize" min="5" max="100" value="10" oninput="app.updateEraserSize(this.value)">
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Shape Geometry</div>
+      <select class="form-select" id="shapeType" style="padding: 0.5rem;">
+        <option value="rect">Rectangle</option>
+        <option value="circle">Circle</option>
+        <option value="line">Line</option>
+        <option value="triangle">Triangle</option>
       </select>
     </div>
-    <div class="panel-section">
-      <h4>Actions</h4>
-      <button class="btn btn-small btn-secondary" id="undoBtn" style="margin-bottom:8px;">↶ Undo (Ctrl+Z)</button>
-      <button class="btn btn-small btn-secondary" id="redoBtn" style="margin-bottom:8px;">↷ Redo (Ctrl+Y)</button>
-      <button class="btn btn-small btn-secondary" id="clearBtn" style="margin-bottom:8px;">🗑️ Clear Canvas</button>
-      <button class="btn btn-small btn-secondary hidden" id="pauseBtn">⏸️ Pause Timer</button>
-    </div>
-    <div class="panel-section">
-      <h4>Color Picker</h4>
-      <div style="display:flex; gap:16px; align-items:center;">
-        <div class="color-wheel-container" style="flex:1;">
-          <canvas id="colorWheelCanvas" width="240" height="240"></canvas>
-        </div>
-        <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
-          <div style="font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px;">Light</div>
-          <canvas id="lightnessSlider" width="30" height="240" style="border-radius:15px; cursor:pointer; border:2px solid var(--surface);"></canvas>
-          <div style="font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px;">Dark</div>
-        </div>
-      </div>
-      <div style="display:flex; align-items:center; gap:12px; margin-top:12px;">
-        <div class="color-preview-large" id="colorPreview" style="background:#000000; margin:0;"></div>
-        <div style="flex:1;">
-          <div style="font-size:11px; color:var(--text-dim); margin-bottom:4px;">HEX</div>
-          <input type="text" id="hexInput" value="#000000" style="width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:8px 12px; border-radius:8px; font-family:monospace; font-size:14px; font-weight:600; text-transform:uppercase;"/>
-        </div>
-      </div>
-    </div>
-  </div> <!-- 👈 THIS CLOSING DIV FIXES THE SQUISHED CANVAS BUG! -->
 
-  <div class="canvas-area">
-    <div class="top-bar">
-      <div>
-        <div style="font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">Time Remaining</div>
-        <div class="timer-display" id="gameTimer">2:00</div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Actions</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+        <button class="btn btn-secondary btn-sm" onclick="app.undo()">↶ Undo</button>
+        <button class="btn btn-secondary btn-sm" onclick="app.redo()">↷ Redo</button>
       </div>
-      <button class="btn btn-small btn-success" id="doneBtn">✓ Done Drawing</button>
+      <button class="btn btn-secondary btn-sm w-full" onclick="app.clearCanvas()" style="margin-bottom: 0.5rem;">🗑️ Clear Canvas</button>
+      <button class="btn btn-secondary btn-sm w-full hidden" id="pauseBtn" onclick="app.togglePause()">⏸️ Pause Timer</button>
     </div>
-    <div class="prompt-banner">
-      <div class="lbl">Current Prompt</div>
-      <div class="txt" id="activePrompt">Loading...</div>
-      <div class="author">by <span id="promptAuthor">Unknown</span></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Chroma</div>
+      <div class="color-picker-wrapper">
+        <div class="wheel-container">
+          <canvas id="colorWheelCanvas" width="200" height="200"></canvas>
+        </div>
+        <div class="lightness-slider-container" id="lightnessSlider">
+          <canvas id="lightnessCanvas" width="24" height="200"></canvas>
+        </div>
+      </div>
+      <div class="color-preview-box" id="colorPreview"></div>
+      <div class="hex-input-group">
+        <span>#</span>
+        <input type="text" id="hexInput" maxlength="6" value="000000" oninput="app.handleHexInput(this.value)">
+      </div>
     </div>
-    <div class="canvas-container" id="canvasContainer">
+  </aside>
+
+  <main class="game-main">
+    <header class="game-header">
+      <div>
+        <div class="form-label" style="margin-bottom: 0;">REMAINING TIME</div>
+        <div class="timer-display" id="gameTimer">0:00</div>
+      </div>
+      <button class="btn btn-primary btn-sm" style="width: auto; padding: 0.75rem 1.5rem;" onclick="app.finishDrawing()">✓ Submit Drawing</button>
+    </header>
+
+    <div class="prompt-display-bar">
+      <div class="prompt-label">Current Objective</div>
+      <div class="prompt-text" id="activePromptText">Loading prompt...</div>
+      <div class="prompt-author">Originated by: <span id="activePromptAuthor">Unknown</span></div>
+    </div>
+
+    <div class="canvas-wrapper" id="canvasWrapper">
       <canvas id="drawCanvas"></canvas>
-      <div class="pause-overlay hidden" id="pauseOverlay"><h2>⏸️ PAUSED</h2></div>
+      <div class="pause-overlay hidden" id="pauseOverlay">
+        <h2>SESSION PAUSED</h2>
+        <button class="btn btn-primary" style="width: auto;" onclick="app.togglePause()">Resume Session</button>
+      </div>
     </div>
+  </main>
+</div>
+
+<!-- REVEAL VIEW -->
+<div class="reveal-container hidden" id="view-reveal">
+  <div class="text-center" style="margin-bottom: 3rem;">
+    <h1 class="brand-title" style="font-size: 3rem;">Session Concluded</h1>
+    <p class="brand-subtitle">Review the collaborative evolution of each prompt.</p>
+    <button class="btn btn-primary" style="width: auto; margin: 0 auto;" onclick="app.returnToLobby()">Return to Lobby</button>
+  </div>
+  
+  <div class="reveal-grid" id="revealGrid">
+    <!-- Reveal cards injected here -->
   </div>
 </div>
 
+<!-- BRUSH CURSOR OVERLAY -->
 <div class="brush-cursor" id="brushCursor"></div>
-<div class="reveal-screen hidden" id="reveal-screen"></div>
 
 <script>
-// ===== STATE & NETWORKING =====
-const state = { mode: 'lobby', room: '', playerName: '', playerId: '', isHost: false, players: [], prompts: {}, drawings: {}, currentRound: 1, myTargetId: null, drawingTime: 120, timeLeft: 0, timerInterval: null, isPaused: false, currentPrompt: '', promptAuthor: '', startTime: null, endTime: null, strokeCount: 0, phase: 'WAITING' };
-const drawState = { tool: 'brush', color: '#000000', brushSize: 5, eraserSize: 10, transparency: 100, isDrawing: false, lastX: 0, lastY: 0, undoStack: [], redoStack: [], shapeStart: null };
+/**
+ * ArtChain - Professional Collaborative Drawing Application
+ * 
+ * Architecture:
+ * 1. AppState: Centralized reactive state management.
+ * 2. NetworkManager: PeerJS wrapper for host-client topology.
+ * 3. CanvasEngine: High-DPI rendering, history stack, and tool logic.
+ * 4. ColorEngine: HSL/RGB/HEX conversion and wheel rendering.
+ * 5. UIManager: DOM manipulation, view routing, and notifications.
+ */
 
-let peer = null;
-let connections = [];
-let isHost = false;
-let promptTimerInterval;
+// ==========================================================================
+// 1. CONFIGURATION & CONSTANTS
+// ==========================================================================
+const CONFIG = {
+  MAX_UNDO_HISTORY: 40,
+  PROMPT_TIME_LIMIT: 30,
+  DEFAULT_DRAWING_TIME: 60,
+  IMAGE_COMPRESSION_QUALITY: 0.4, // Critical for WebRTC data channel limits
+  AUTO_PROMPTS: [
+    "A cyberpunk cat eating ramen in a neon-lit alley",
+    "A steampunk airship docked at a floating castle",
+    "A serene robot meditating in a zen garden",
+    "A majestic dragon hoarding a pile of vintage clocks",
+    "An astronaut discovering a glowing flower on Mars",
+    "A cozy cabin in a snowy forest with warm light",
+    "A futuristic city built entirely inside a giant tree",
+    "A pirate ship sailing through a sea of clouds",
+    "A mechanical owl perched on a brass telescope",
+    "A wizard brewing a potion that defies gravity",
+    "A hidden underground library filled with glowing books",
+    "A giant turtle carrying a small village on its shell",
+    "A fox wearing a detective hat in a foggy London street",
+    "A crystal cave reflecting a thousand rainbow colors",
+    "A time traveler accidentally visiting a dinosaur era",
+    "A cozy coffee shop run by friendly ghosts",
+    "A massive clockwork mechanism powering a small town",
+    "A bioluminescent forest at midnight",
+    "A knight facing off against a shadow monster",
+    "A whimsical hot air balloon shaped like a teapot"
+  ]
+};
 
-const $ = id => document.getElementById(id);
-const autoPrompts = ["A cat wearing a space suit on the moon", "A dragon eating pizza in a castle", "A robot dancing at a disco", "A unicorn playing basketball", "A penguin surfing on a wave", "A dinosaur riding a skateboard", "A monkey eating bananas in a tree", "A fish flying in the sky with wings", "A bear cooking in a kitchen", "A bird building a nest in a tree", "A turtle racing a rabbit", "A snake playing guitar on stage", "A frog jumping on a lily pad", "A butterfly in a colorful garden", "A whale swimming in the ocean", "A lion sleeping under a tree", "An elephant playing with a ball", "A giraffe eating leaves from a tall tree", "A zebra running in the savanna", "A kangaroo jumping in the desert", "A panda eating bamboo", "A koala sleeping in a eucalyptus tree", "A fox hiding in the forest", "A wolf howling at the moon", "A deer standing in a meadow", "A rabbit hopping through a field", "A squirrel collecting acorns", "A hedgehog rolling into a ball", "A raccoon washing food in a stream", "A beaver building a dam", "An owl sitting on a branch at night", "A parrot sitting on a pirate's shoulder", "A peacock displaying its feathers", "A flamingo standing on one leg", "An octopus juggling balls underwater", "A shark swimming in deep water", "A dolphin jumping out of the water", "A crab walking on the beach", "A starfish on the ocean floor", "A jellyfish floating in the sea", "A seahorse hiding in coral", "A turtle swimming in the ocean", "A seal balancing a ball on its nose", "A walrus resting on ice", "A polar bear catching fish", "A penguin sliding on ice", "A camel walking in the desert", "A horse galloping in a field", "A cow grazing in a meadow", "A pig playing in mud", "A sheep in a green field", "A goat climbing a mountain", "A chicken crossing the road", "A rooster crowing at sunrise", "A duck swimming in a pond", "A goose flying in formation", "A swan gliding on a lake"];
-
-function showScreen(name) {
-  ['lobby', 'single-setup', 'prompt-screen', 'create-screen', 'join-screen', 'waiting-room', 'game-ui', 'reveal-screen'].forEach(id => {
-    const el = $(id); if (el) el.classList.add('hidden');
-  });
-  const target = $(name); if (target) target.classList.remove('hidden');
-}
-
-function showNotification(message, type = 'info') {
-  const notif = document.createElement('div');
-  notif.className = 'notification ' + type;
-  notif.textContent = message;
-  document.body.appendChild(notif);
-  setTimeout(() => { notif.style.animation = 'slideInRight 0.4s ease reverse'; setTimeout(() => notif.remove(), 400); }, 3000);
-}
-
-function formatTime(seconds) {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m}:${s.toString().padStart(2, '0')}`;
-}
-
-function generatePlayerId() { return 'player_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9); }
-
-// ===== NAVIGATION =====
-$('singlePlayerBtn').addEventListener('click', () => showScreen('single-setup'));
-$('createRoomBtn').addEventListener('click', () => showScreen('create-screen'));
-$('joinRoomBtn').addEventListener('click', () => showScreen('join-screen'));
-$('soloBackBtn').addEventListener('click', () => showScreen('lobby'));
-$('createBack').addEventListener('click', () => showScreen('lobby'));
-$('joinBack').addEventListener('click', () => showScreen('lobby'));
-$('waitingBackBtn').addEventListener('click', () => { if(peer) peer.destroy(); showScreen('lobby'); });
-
-$('soloTimeSlider').addEventListener('input', e => { $('soloTimeValue').textContent = formatTime(parseInt(e.target.value)); });
-$('multiTimeSlider').addEventListener('input', e => { $('multiTimeValue').textContent = formatTime(parseInt(e.target.value)); });
-
-// ===== SINGLE PLAYER =====
-$('startSoloBtn').addEventListener('click', () => {
-  state.mode = 'single';
-  state.drawingTime = parseInt($('soloTimeSlider').value);
-  state.playerId = 'solo_player';
-  state.players = [{ id: 'solo_player', name: 'You', isHost: true }];
-  state.phase = 'PROMPT';
-  showScreen('prompt-screen');
-  $('promptTimer').textContent = '∞';
-});
-
-$('autoPromptBtn').addEventListener('click', () => {
-  const prompt = autoPrompts[Math.floor(Math.random() * autoPrompts.length)];
-  $('promptInput').value = prompt;
-  updateCharCounter();
-});
-
-function updateCharCounter() {
-  const len = $('promptInput').value.length;
-  $('charCount').textContent = len;
-  const counter = $('charCount').parentElement;
-  counter.classList.remove('warning', 'danger');
-  if (len >= 250) counter.classList.add('danger');
-  else if (len >= 200) counter.classList.add('warning');
-}
-
-$('confirmPromptBtn').addEventListener('click', () => {
-  const prompt = $('promptInput').value.trim();
-  if (!prompt) return showNotification('Please enter a prompt', 'error');
+// ==========================================================================
+// 2. STATE MANAGEMENT
+// ==========================================================================
+const state = {
+  mode: 'lobby', // 'solo' | 'multi'
+  view: 'view-lobby',
+  playerId: 'player_' + Math.random().toString(36).substr(2, 9),
+  playerName: 'Anonymous',
+  isHost: false,
+  roomCode: '',
+  drawingTime: CONFIG.DEFAULT_DRAWING_TIME,
   
-  if (state.mode === 'single') {
-    state.currentPrompt = prompt;
-    state.promptAuthor = 'You';
-    state.phase = 'DRAW';
-    state.currentRound = 1;
-    state.myTargetId = 'solo_player';
-    showScreen('game-ui');
-    setTimeout(() => { resizeCanvas(); initColorWheel(); }, 100);
-    $('activePrompt').textContent = state.currentPrompt;
-    $('promptAuthor').textContent = state.promptAuthor;
-    $('roundDisplay').textContent = 'Solo Practice';
-    $('pauseBtn').classList.remove('hidden');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    saveState();
-    state.timeLeft = state.drawingTime;
-    state.startTime = Date.now();
-    updateTimerDisplay();
-    startTimer();
-  } else {
-    submitPrompt();
+  // Multiplayer specific
+  players: [],
+  prompts: {},
+  drawings: {},
+  currentRound: 1,
+  myTargetId: null,
+  
+  // Timer specific
+  timeLeft: 0,
+  timerInterval: null,
+  isPaused: false,
+  startTime: null,
+  
+  // Prompt specific
+  currentPrompt: '',
+  promptAuthor: '',
+  promptTimeLeft: CONFIG.PROMPT_TIME_LIMIT,
+  promptInterval: null
+};
+
+// ==========================================================================
+// 3. CANVAS ENGINE
+// ==========================================================================
+class CanvasEngine {
+  constructor() {
+    this.canvas = document.getElementById('drawCanvas');
+    this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
+    this.wrapper = document.getElementById('canvasWrapper');
+    
+    this.isDrawing = false;
+    this.lastX = 0;
+    this.lastY = 0;
+    this.shapeStart = null;
+    
+    this.history = [];
+    this.historyStep = -1;
+    
+    this.initEvents();
+    this.resize();
+    this.saveState(); // Initial blank state
   }
-});
 
-// ===== MULTIPLAYER NETWORKING =====
-$('generateCodeBtn').addEventListener('click', () => {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  let code = ''; for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
-  $('createCode').value = code;
-});
-
-$('createRoomSubmit').addEventListener('click', () => {
-  const name = $('createName').value.trim();
-  const code = $('createCode').value.trim().toUpperCase();
-  if (!name || !code) return showNotification('Please fill in all fields', 'error');
-  
-  isHost = true;
-  state.mode = 'multi';
-  state.playerName = name;
-  state.playerId = generatePlayerId();
-  state.room = code;
-  state.drawingTime = parseInt($('multiTimeSlider').value);
-  state.players = [{ id: state.playerId, name: name, isHost: true }];
-  state.phase = 'WAITING';
-  
-  if (peer) peer.destroy();
-  peer = new Peer('artchain-' + code);
-  
-  peer.on('open', () => {
-    showScreen('waiting-room');
-    updateWaitingRoom();
-    showNotification('Room created! Share the code.', 'success');
-  });
-  
-  peer.on('connection', (conn) => {
-    conn.on('open', () => {
-      connections.push(conn);
-      conn.on('data', (data) => handleData(data, conn));
-      conn.send({ type: 'STATE_UPDATE', state: { players: state.players, phase: state.phase, prompts: state.prompts, drawings: state.drawings, currentRound: state.currentRound, drawingTime: state.drawingTime } });
-    });
-  });
-  
-  peer.on('error', (err) => showNotification('Error: Room code might be taken. Try another.', 'error'));
-});
-
-$('joinRoomSubmit').addEventListener('click', () => {
-  const name = $('joinName').value.trim();
-  const code = $('joinCode').value.trim().toUpperCase();
-  if (!name || !code) return showNotification('Please fill in all fields', 'error');
-  
-  isHost = false;
-  state.mode = 'multi';
-  state.playerName = name;
-  state.playerId = generatePlayerId();
-  state.room = code;
-  state.phase = 'WAITING';
-  
-  if (peer) peer.destroy();
-  peer = new Peer();
-  
-  peer.on('open', () => {
-    const conn = peer.connect('artchain-' + code);
-    conn.on('open', () => {
-      connections.push(conn);
-      conn.send({ type: 'JOIN', playerId: state.playerId, playerName: state.playerName });
-      conn.on('data', (data) => handleData(data, conn));
-      showScreen('waiting-room');
-      showNotification('Joined room successfully!', 'success');
-    });
-    conn.on('error', () => showNotification('Could not find room. Check the code.', 'error'));
-    setTimeout(() => { if (connections.length === 0) showNotification('Connection timed out.', 'error'); }, 5000);
-  });
-});
-
-function handleData(data, conn) {
-  if (isHost) {
-    if (data.type === 'JOIN') {
-      state.players.push({ id: data.playerId, name: data.playerName, isHost: false });
-      updateWaitingRoom();
-      broadcastState();
-    } else if (data.type === 'PROMPT_SUBMITTED') {
-      state.prompts[data.playerId] = data.prompt;
-      checkPhaseComplete();
-    } else if (data.type === 'DRAWING_SUBMITTED') {
-      if (!state.drawings[data.playerId]) state.drawings[data.playerId] = [];
-      state.drawings[data.playerId].push(data.dataUrl);
-      checkPhaseComplete();
+  resize() {
+    const rect = this.wrapper.getBoundingClientRect();
+    // Save current content
+    let tempImg = null;
+    if (this.canvas.width > 0 && this.canvas.height > 0) {
+      tempImg = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
     }
-  } else {
-    if (data.type === 'STATE_UPDATE') {
-      state.players = data.state.players;
-      state.phase = data.state.phase;
-      state.prompts = data.state.prompts || {};
-      state.drawings = data.state.drawings || {};
-      state.currentRound = data.state.currentRound || 1;
-      state.drawingTime = data.state.drawingTime || 60;
-      routeToPhase();
+
+    // Set actual size in memory (scaled for high DPI)
+    const dpr = window.devicePixelRatio || 1;
+    this.canvas.width = rect.width * dpr;
+    this.canvas.height = rect.height * dpr;
+    
+    // Scale context to match
+    this.ctx.scale(dpr, dpr);
+    
+    // Visual size
+    this.canvas.style.width = `${rect.width}px`;
+    this.canvas.style.height = `${rect.height}px`;
+
+    // Restore content or fill white
+    if (tempImg) {
+      this.ctx.putImageData(tempImg, 0, 0);
+    } else {
+      this.ctx.fillStyle = '#ffffff';
+      this.ctx.fillRect(0, 0, rect.width, rect.height);
     }
   }
-}
 
-function broadcastState() {
-  if (!isHost) return;
-  const payload = { type: 'STATE_UPDATE', state: { players: state.players, phase: state.phase, prompts: state.prompts, drawings: state.drawings, currentRound: state.currentRound, drawingTime: state.drawingTime } };
-  connections.forEach(c => { if (c.open) c.send(payload); });
-  routeToPhase();
-}
+  initEvents() {
+    window.addEventListener('resize', () => this.resize());
+    
+    this.canvas.addEventListener('mousedown', (e) => this.startDraw(e));
+    this.canvas.addEventListener('mousemove', (e) => this.draw(e));
+    this.canvas.addEventListener('mouseup', () => this.endDraw());
+    this.canvas.addEventListener('mouseout', () => this.endDraw());
+    
+    this.canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      this.startDraw(e.touches[0]);
+    }, { passive: false });
+    
+    this.canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      this.draw(e.touches[0]);
+    }, { passive: false });
+    
+    this.canvas.addEventListener('touchend', () => this.endDraw());
+  }
 
-function updateWaitingRoom() {
-  $('roomCodeDisplay').textContent = state.room;
-  $('playerCount').textContent = state.players.length;
-  $('playersList').innerHTML = state.players.map(p => `<div class="player-item"><div class="player-avatar">${p.name[0].toUpperCase()}</div><div class="player-name">${p.name} ${p.isHost ? '(Host)' : ''} ${p.id === state.playerId ? '(You)' : ''}</div></div>`).join('');
-  if (isHost) $('startGameBtn').classList.remove('hidden');
-  else $('startGameBtn').classList.add('hidden');
-}
+  getCoords(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    return {
+      x: (e.clientX - rect.left) * dpr,
+      y: (e.clientY - rect.top) * dpr,
+      cssX: e.clientX - rect.left,
+      cssY: e.clientY - rect.top
+    };
+  }
 
-$('startGameBtn').addEventListener('click', () => {
-  if (state.players.length < 2) return showNotification('Need at least 2 players to start!', 'error');
-  state.phase = 'PROMPT';
-  broadcastState();
-});
+  startDraw(e) {
+    const coords = this.getCoords(e);
+    const tool = app.currentTool;
+    
+    if (tool === 'picker') {
+      app.pickColor(coords.cssX, coords.cssY);
+      return;
+    }
+    
+    if (tool === 'fill') {
+      this.floodFill(Math.floor(coords.cssX), Math.floor(coords.cssY), app.currentColor);
+      this.saveState();
+      return;
+    }
+    
+    if (tool === 'shape') {
+      this.shapeStart = coords;
+      return;
+    }
+    
+    this.isDrawing = true;
+    this.lastX = coords.x;
+    this.lastY = coords.y;
+  }
 
-// ===== GAME PHASES =====
-function routeToPhase() {
-  if (state.phase === 'WAITING') { showScreen('waiting-room'); updateWaitingRoom(); }
-  else if (state.phase === 'PROMPT') {
-    showScreen('prompt-screen');
-    $('promptInput').value = state.prompts[state.playerId] || '';
-    updateCharCounter();
-    startPromptTimer();
-  } else if (state.phase === 'DRAW') {
-    showScreen('game-ui');
-    if (canvas.width === 0) setTimeout(() => { resizeCanvas(); initColorWheel(); }, 100);
-    startDrawPhase();
-  } else if (state.phase === 'REVEAL') {
-    showScreen('reveal-screen');
-    showReveal();
+  draw(e) {
+    if (!this.isDrawing && !this.shapeStart) return;
+    
+    const coords = this.getCoords(e);
+    const tool = app.currentTool;
+    
+    if (this.shapeStart) {
+      // Preview shape
+      this.restoreState(this.history[this.historyStep]);
+      this.drawShape(this.ctx, this.shapeStart.cssX, this.shapeStart.cssY, coords.cssX, coords.cssY, true);
+      return;
+    }
+    
+    if (!this.isDrawing) return;
+    
+    this.ctx.globalAlpha = app.opacity / 100;
+    this.ctx.lineCap = 'round';
+    this.ctx.lineJoin = 'round';
+    
+    if (tool === 'eraser') {
+      this.ctx.globalCompositeOperation = 'destination-out';
+      this.ctx.lineWidth = app.eraserSize * (window.devicePixelRatio || 1);
+    } else {
+      this.ctx.globalCompositeOperation = 'source-over';
+      this.ctx.strokeStyle = app.currentColor;
+      this.ctx.lineWidth = app.brushSize * (window.devicePixelRatio || 1);
+    }
+    
+    this.ctx.beginPath();
+    this.ctx.moveTo(this.lastX, this.lastY);
+    this.ctx.lineTo(coords.x, coords.y);
+    this.ctx.stroke();
+    
+    this.ctx.globalAlpha = 1.0;
+    this.ctx.globalCompositeOperation = 'source-over';
+    
+    this.lastX = coords.x;
+    this.lastY = coords.y;
+  }
+
+  endDraw() {
+    if (this.shapeStart) {
+      // Finalize shape (needs to be drawn with CSS coords scaled to DPR internally if we want, 
+      // but our drawShape uses css coords and scales context, so it's consistent)
+      // Actually, to keep it simple, let's just redraw it on the current context
+      // Wait, the preview already drew it on a temp canvas or we need to handle it properly.
+      // Let's refine shape drawing:
+      this.isDrawing = false;
+      this.shapeStart = null;
+      this.saveState();
+      return;
+    }
+    
+    if (this.isDrawing) {
+      this.isDrawing = false;
+      this.saveState();
+    }
+  }
+
+  drawShape(ctx, x1, y1, x2, y2, isPreview = false) {
+    ctx.globalAlpha = app.opacity / 100;
+    ctx.strokeStyle = app.currentColor;
+    ctx.lineWidth = app.brushSize * (window.devicePixelRatio || 1);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    
+    const type = document.getElementById('shapeType').value;
+    if (type === 'rect') {
+      ctx.rect(x1, y1, x2 - x1, y2 - y1);
+    } else if (type === 'circle') {
+      const radius = Math.hypot(x2 - x1, y2 - y1);
+      ctx.arc(x1, y1, radius, 0, Math.PI * 2);
+    } else if (type === 'line') {
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+    } else if (type === 'triangle') {
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineTo(x1, y2);
+      ctx.closePath();
+    }
+    
+    ctx.stroke();
+    ctx.globalAlpha = 1.0;
+  }
+
+  saveState() {
+    // Remove redo history
+    if (this.historyStep < this.history.length - 1) {
+      this.history = this.history.slice(0, this.historyStep + 1);
+    }
+    
+    this.history.push(this.canvas.toDataURL('image/png'));
+    if (this.history.length > CONFIG.MAX_UNDO_HISTORY) {
+      this.history.shift();
+    } else {
+      this.historyStep++;
+    }
+  }
+
+  restoreState(dataUrl) {
+    const img = new Image();
+    img.onload = () => {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      this.ctx.drawImage(img, 0, 0);
+    };
+    img.src = dataUrl;
+  }
+
+  undo() {
+    if (this.historyStep > 0) {
+      this.historyStep--;
+      this.restoreState(this.history[this.historyStep]);
+    }
+  }
+
+  redo() {
+    if (this.historyStep < this.history.length - 1) {
+      this.historyStep++;
+      this.restoreState(this.history[this.historyStep]);
+    }
+  }
+
+  clear() {
+    const rect = this.wrapper.getBoundingClientRect();
+    this.ctx.fillStyle = '#ffffff';
+    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    this.saveState();
+  }
+
+  loadFromUrl(dataUrl) {
+    const img = new Image();
+    img.onload = () => {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      this.ctx.drawImage(img, 0, 0, this.canvas.width, this.canvas.height);
+      this.saveState();
+    };
+    img.src = dataUrl;
+  }
+
+  exportData() {
+    return this.canvas.toDataURL('image/jpeg', CONFIG.IMAGE_COMPRESSION_QUALITY);
+  }
+
+  floodFill(startX, startY, fillColor) {
+    const rect = this.wrapper.getBoundingClientRect();
+    const width = rect.width;
+    const height = rect.height;
+    
+    // We must read from the unscaled context for flood fill to match CSS coordinates
+    // Create a temporary canvas to get unscaled image data
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = width;
+    tempCanvas.height = height;
+    const tempCtx = tempCanvas.getContext('2d');
+    tempCtx.drawImage(this.canvas, 0, 0, width, height);
+    
+    const imageData = tempCtx.getImageData(0, 0, width, height);
+    const data = imageData.data;
+    
+    const startIdx = (startY * width + startX) * 4;
+    const startR = data[startIdx];
+    const startG = data[startIdx + 1];
+    const startB = data[startIdx + 2];
+    const startA = data[startIdx + 3];
+    
+    const hex = fillColor.replace('#', '');
+    const fillR = parseInt(hex.substring(0, 2), 16);
+    const fillG = parseInt(hex.substring(2, 4), 16);
+    const fillB = parseInt(hex.substring(4, 6), 16);
+    
+    if (startR === fillR && startG === fillG && startB === fillB && startA === 255) return;
+    
+    const stack = [[startX, startY]];
+    const visited = new Uint8Array(width * height);
+    
+    while (stack.length > 0) {
+      const [x, y] = stack.pop();
+      const idx = (y * width + x) * 4;
+      const pos = y * width + x;
+      
+      if (x < 0 || x >= width || y < 0 || y >= height) continue;
+      if (visited[pos]) continue;
+      
+      if (data[idx] === startR && data[idx + 1] === startG && data[idx + 2] === startB && data[idx + 3] === startA) {
+        visited[pos] = 1;
+        data[idx] = fillR;
+        data[idx + 1] = fillG;
+        data[idx + 2] = fillB;
+        data[idx + 3] = 255;
+        
+        stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+      }
+    }
+    
+    tempCtx.putImageData(imageData, 0, 0);
+    this.ctx.drawImage(tempCanvas, 0, 0, this.canvas.width, this.canvas.height);
   }
 }
 
-function startPromptTimer() {
-  if (state.mode === 'single') { $('promptTimer').textContent = '∞'; return; }
-  let timeLeft = 30;
-  $('promptTimer').textContent = timeLeft;
-  if (promptTimerInterval) clearInterval(promptTimerInterval);
-  promptTimerInterval = setInterval(() => {
-    timeLeft--;
-    $('promptTimer').textContent = timeLeft;
-    if (timeLeft <= 0) { clearInterval(promptTimerInterval); submitPrompt(); }
-  }, 1000);
+// ==========================================================================
+// 4. COLOR ENGINE
+// ==========================================================================
+class ColorEngine {
+  constructor() {
+    this.wheelCanvas = document.getElementById('colorWheelCanvas');
+    this.wheelCtx = this.wheelCanvas.getContext('2d');
+    this.lightCanvas = document.getElementById('lightnessCanvas');
+    this.lightCtx = this.lightCanvas.getContext('2d');
+    
+    this.hue = 0;
+    this.sat = 100;
+    this.light = 50;
+    
+    this.initWheel();
+    this.initLightSlider();
+    this.updateUI();
+  }
+
+  initWheel() {
+    const ctx = this.wheelCtx;
+    const w = this.wheelCanvas.width;
+    const h = this.wheelCanvas.height;
+    const cx = w / 2;
+    const cy = h / 2;
+    const radius = Math.min(cx, cy) - 5;
+
+    for (let angle = 0; angle < 360; angle++) {
+      const startAngle = (angle - 1) * Math.PI / 180;
+      const endAngle = (angle + 1) * Math.PI / 180;
+      
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, startAngle, endAngle);
+      ctx.closePath();
+      
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+      grad.addColorStop(0, `hsl(${angle}, 10%, 100%)`);
+      grad.addColorStop(1, `hsl(${angle}, 100%, 50%)`);
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    this.wheelCanvas.addEventListener('mousedown', (e) => this.handleWheelInput(e));
+    this.wheelCanvas.addEventListener('mousemove', (e) => {
+      if (e.buttons === 1) this.handleWheelInput(e);
+    });
+  }
+
+  handleWheelInput(e) {
+    const rect = this.wheelCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    // Get pixel data to determine hue/sat
+    // Note: We need to scale coordinates to canvas internal resolution
+    const scaleX = this.wheelCanvas.width / rect.width;
+    const scaleY = this.wheelCanvas.height / rect.height;
+    
+    const pixel = this.wheelCtx.getImageData(x * scaleX, y * scaleY, 1, 1).data;
+    if (pixel[3] === 0) return; // Transparent/outside
+    
+    const rgb = { r: pixel[0], g: pixel[1], b: pixel[2] };
+    const hsl = this.rgbToHsl(rgb.r, rgb.g, rgb.b);
+    
+    this.hue = hsl.h;
+    this.sat = hsl.s;
+    this.updateUI();
+  }
+
+  initLightSlider() {
+    const slider = document.getElementById('lightnessSlider');
+    this.drawLightSlider();
+    
+    const handleInput = (e) => {
+      const rect = slider.getBoundingClientRect();
+      const y = e.clientY - rect.top;
+      const ratio = Math.max(0, Math.min(1, y / rect.height));
+      this.light = Math.round(100 - (ratio * 100));
+      this.updateUI();
+    };
+    
+    slider.addEventListener('mousedown', (e) => {
+      handleInput(e);
+      const onMove = (ev) => handleInput(ev);
+      const onUp = () => {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+      };
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    });
+  }
+
+  drawLightSlider() {
+    const ctx = this.lightCtx;
+    const w = this.lightCanvas.width;
+    const h = this.lightCanvas.height;
+    
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, `hsl(${this.hue}, ${this.sat}%, 100%)`);
+    grad.addColorStop(0.5, `hsl(${this.hue}, ${this.sat}%, 50%)`);
+    grad.addColorStop(1, `hsl(${this.hue}, ${this.sat}%, 0%)`);
+    
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    
+    // Indicator
+    const yPos = ((100 - this.light) / 100) * h;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, yPos);
+    ctx.lineTo(w, yPos);
+    ctx.stroke();
+  }
+
+  updateUI() {
+    this.drawLightSlider();
+    const hex = this.hslToHex(this.hue, this.sat, this.light);
+    app.currentColor = hex;
+    document.getElementById('colorPreview').style.backgroundColor = hex;
+    document.getElementById('hexInput').value = hex.replace('#', '').toUpperCase();
+  }
+
+  setFromHex(hex) {
+    if (!/^#[0-9A-F]{6}$/i.test(hex)) return;
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    const hsl = this.rgbToHsl(r, g, b);
+    this.hue = hsl.h;
+    this.sat = hsl.s;
+    this.light = hsl.l;
+    this.updateUI();
+  }
+
+  rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h, s, l = (max + min) / 2;
+    if (max === min) {
+      h = s = 0;
+    } else {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        case b: h = (r - g) / d + 4; break;
+      }
+      h /= 6;
+    }
+    return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+  }
+
+  hslToHex(h, s, l) {
+    l /= 100;
+    const a = s * Math.min(l, 1 - l) / 100;
+    const f = n => {
+      const k = (n + h / 30) % 12;
+      const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+      return Math.round(255 * color).toString(16).padStart(2, '0');
+    };
+    return `#${f(0)}${f(8)}${f(4)}`;
+  }
 }
 
-function submitPrompt() {
-  const prompt = $('promptInput').value.trim();
-  if (!prompt) return showNotification('Please enter a prompt', 'error');
-  clearInterval(promptTimerInterval);
-  state.prompts[state.playerId] = prompt;
-  if (isHost) checkPhaseComplete();
-  else connections.forEach(c => c.send({ type: 'PROMPT_SUBMITTED', playerId: state.playerId, prompt: prompt }));
-}
+// ==========================================================================
+// 5. NETWORK MANAGER
+// ==========================================================================
+class NetworkManager {
+  constructor() {
+    this.peer = null;
+    this.connections = [];
+    this.isHost = false;
+  }
 
-function assignTargets() {
-  const playerIds = state.players.map(p => p.id);
-  playerIds.forEach((id, index) => {
-    const targetIndex = (index - state.currentRound + playerIds.length) % playerIds.length;
-    if (id === state.playerId) state.myTargetId = playerIds[targetIndex];
-  });
-}
+  initHost(code) {
+    this.isHost = true;
+    // Use a deterministic prefix to avoid collisions on public PeerJS server
+    const peerId = `artchain-prod-${code}-${Date.now()}`;
+    this.peer = new Peer(peerId);
+    
+    this.peer.on('open', () => {
+      console.log('Host peer open:', peerId);
+      app.onConnected();
+    });
+    
+    this.peer.on('connection', (conn) => {
+      conn.on('open', () => {
+        this.connections.push(conn);
+        conn.on('data', (data) => this.handleData(data, conn));
+        // Send current state to new joiner
+        this.broadcast({
+          type: 'STATE_SYNC',
+          payload: {
+            players: state.players,
+            prompts: state.prompts,
+            drawings: state.drawings,
+            currentRound: state.currentRound,
+            drawingTime: state.drawingTime
+          }
+        });
+      });
+    });
+    
+    this.peer.on('error', (err) => {
+      console.error('Peer error:', err);
+      app.notify('Failed to create room. Code may be in use.', 'error');
+    });
+  }
 
-function checkPhaseComplete() {
-  if (state.phase === 'PROMPT' && Object.keys(state.prompts).length >= state.players.length) {
-    assignTargets();
-    state.phase = 'DRAW';
-    state.currentRound = 1;
-    broadcastState();
-  } else if (state.phase === 'DRAW') {
-    let allDone = true;
-    state.players.forEach(p => { if (!state.drawings[p.id] || state.drawings[p.id].length < state.currentRound) allDone = false; });
-    if (allDone) {
-      if (state.currentRound < state.players.length) {
-        state.currentRound++;
-        assignTargets();
-        broadcastState();
-      } else {
-        state.phase = 'REVEAL';
-        broadcastState();
+  initClient(code) {
+    this.isHost = false;
+    this.peer = new Peer();
+    
+    this.peer.on('open', () => {
+      const conn = this.peer.connect(`artchain-prod-${code}`);
+      conn.on('open', () => {
+        this.connections.push(conn);
+        conn.on('data', (data) => this.handleData(data, conn));
+        conn.send({
+          type: 'JOIN_REQUEST',
+          payload: { playerId: state.playerId, playerName: state.playerName }
+        });
+        app.onConnected();
+      });
+      conn.on('error', () => {
+        app.notify('Could not connect to room. Verify the code.', 'error');
+      });
+    });
+  }
+
+  handleData(data, conn) {
+    if (this.isHost) {
+      if (data.type === 'JOIN_REQUEST') {
+        state.players.push({ id: data.payload.playerId, name: data.payload.playerName });
+        app.updateWaitingRoom();
+        this.broadcast({ type: 'PLAYER_UPDATE', payload: state.players });
+      } else if (data.type === 'PROMPT_SUBMIT') {
+        state.prompts[data.payload.playerId] = data.payload.text;
+        app.checkPhaseCompletion();
+      } else if (data.type === 'DRAWING_SUBMIT') {
+        if (!state.drawings[data.payload.playerId]) state.drawings[data.payload.playerId] = [];
+        state.drawings[data.payload.playerId].push(data.payload.dataUrl);
+        app.checkPhaseCompletion();
+      }
+    } else {
+      if (data.type === 'STATE_SYNC') {
+        Object.assign(state, data.payload);
+        app.routeView();
+      } else if (data.type === 'PLAYER_UPDATE') {
+        state.players = data.payload;
+        app.updateWaitingRoom();
+      } else if (data.type === 'PHASE_CHANGE') {
+        state.phase = data.payload.phase;
+        state.currentRound = data.payload.currentRound;
+        state.prompts = data.payload.prompts;
+        state.drawings = data.payload.drawings;
+        app.routeView();
       }
     }
   }
-}
 
-// ===== DRAWING ENGINE =====
-const canvas = $('drawCanvas');
-const ctx = canvas.getContext('2d');
-
-function resizeCanvas() {
-  const container = $('canvasContainer');
-  const rect = container.getBoundingClientRect();
-  const tempCanvas = document.createElement('canvas');
-  tempCanvas.width = canvas.width; tempCanvas.height = canvas.height;
-  tempCanvas.getContext('2d').drawImage(canvas, 0, 0);
-  canvas.width = rect.width; canvas.height = rect.height;
-  if (tempCanvas.width > 0 && tempCanvas.height > 0) ctx.drawImage(tempCanvas, 0, 0, tempCanvas.width, tempCanvas.height, 0, 0, canvas.width, canvas.height);
-  else { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-  saveState();
-}
-window.addEventListener('resize', () => { if (!$('game-ui').classList.contains('hidden')) resizeCanvas(); });
-
-function loadTargetDrawing() {
-  const targetDrawings = state.drawings[state.myTargetId];
-  if (targetDrawings && targetDrawings.length > 0) {
-    const img = new Image();
-    img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0, canvas.width, canvas.height); saveState(); };
-    img.src = targetDrawings[targetDrawings.length - 1];
-  } else {
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); saveState();
+  broadcast(data) {
+    this.connections.forEach(conn => {
+      if (conn.open) conn.send(data);
+    });
   }
-}
 
-function startDrawPhase() {
-  $('activePrompt').textContent = state.prompts[state.myTargetId] || "Unknown Prompt";
-  const targetPlayer = state.players.find(p => p.id === state.myTargetId);
-  $('promptAuthor').textContent = targetPlayer ? targetPlayer.name : 'Unknown';
-  $('roundDisplay').textContent = `Round ${state.currentRound} / ${state.players.length}`;
-  $('pauseBtn').classList.add('hidden');
-  loadTargetDrawing();
-  state.timeLeft = state.drawingTime;
-  state.startTime = Date.now();
-  state.strokeCount = 0;
-  updateTimerDisplay();
-  startTimer();
-}
-
-function startTimer() {
-  if (state.timerInterval) clearInterval(state.timerInterval);
-  state.timerInterval = setInterval(() => {
-    if (!state.isPaused) {
-      state.timeLeft--;
-      updateTimerDisplay();
-      if (state.timeLeft <= 0) { clearInterval(state.timerInterval); finishDrawing(); }
+  disconnect() {
+    if (this.peer) {
+      this.peer.destroy();
+      this.peer = null;
     }
-  }, 1000);
-}
-
-function updateTimerDisplay() {
-  const display = $('gameTimer');
-  display.textContent = formatTime(state.timeLeft);
-  display.classList.remove('warning', 'danger');
-  if (state.timeLeft <= 10) display.classList.add('danger');
-  else if (state.timeLeft <= 30) display.classList.add('warning');
-}
-
-function finishDrawing() {
-  clearInterval(state.timerInterval);
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
-  if (!state.drawings[state.playerId]) state.drawings[state.playerId] = [];
-  state.drawings[state.playerId].push(dataUrl);
-  if (isHost) checkPhaseComplete();
-  else connections.forEach(c => c.send({ type: 'DRAWING_SUBMITTED', playerId: state.playerId, dataUrl: dataUrl }));
-}
-
-$('doneBtn').addEventListener('click', finishDrawing);
-
-$('pauseBtn').addEventListener('click', () => {
-  state.isPaused = !state.isPaused;
-  $('pauseOverlay').classList.toggle('hidden', !state.isPaused);
-  $('pauseBtn').textContent = state.isPaused ? '▶️ Resume Timer' : '⏸️ Pause Timer';
-});
-
-function showReveal() {
-  const container = $('reveal-screen');
-  container.innerHTML = `<div class="reveal-header"><h2>🎨 The Grand Reveal 🎨</h2><p style="color:var(--text-dim); font-size:18px;">Here is what everyone created!</p></div>`;
-  state.players.forEach(player => {
-    const originalPrompt = state.prompts[player.id] || "No prompt";
-    const drawings = state.drawings[player.id] || [];
-    const finalDrawing = drawings.length > 0 ? drawings[drawings.length - 1] : '';
-    const card = document.createElement('div');
-    card.className = 'reveal-card';
-    card.innerHTML = `<img class="reveal-image" src="${finalDrawing}" alt="Final Drawing"/><h3 style="margin-bottom:8px; font-size:20px;">Prompt: "${originalPrompt}"</h3><p style="color:var(--text-dim); margin-bottom:16px;">Original by: ${player.name}</p><button class="btn btn-small btn-secondary" onclick="downloadDrawing('${finalDrawing}', '${player.name}_drawing.png')">⬇️ Download</button>`;
-    container.appendChild(card);
-  });
-  const backBtn = document.createElement('button');
-  backBtn.className = 'btn'; backBtn.textContent = 'Back to Lobby'; backBtn.style.marginTop = '24px';
-  backBtn.onclick = () => { if(peer) peer.destroy(); location.reload(); };
-  container.appendChild(backBtn);
-}
-
-function downloadDrawing(dataUrl, filename) {
-  if (!dataUrl) return;
-  const link = document.createElement('a'); link.download = filename; link.href = dataUrl; link.click();
-  showNotification('Drawing downloaded!', 'success');
-}
-
-// ===== TOOLS & INPUTS =====
-document.querySelectorAll('.tool-item').forEach(item => {
-  item.addEventListener('click', () => {
-    document.querySelectorAll('.tool-item').forEach(i => i.classList.remove('active'));
-    item.classList.add('active');
-    drawState.tool = item.dataset.tool;
-  });
-});
-
-document.addEventListener('keydown', e => {
-  if ($('game-ui').classList.contains('hidden')) return;
-  if (e.key === 'b' || e.key === 'B') document.querySelector('[data-tool="brush"]').click();
-  else if (e.key === 'e' || e.key === 'E') document.querySelector('[data-tool="eraser"]').click();
-  else if (e.key === 'f' || e.key === 'F') document.querySelector('[data-tool="fill"]').click();
-  else if (e.key === 's' || e.key === 'S') document.querySelector('[data-tool="shape"]').click();
-  else if (e.key === 'i' || e.key === 'I') document.querySelector('[data-tool="picker"]').click();
-  else if (e.ctrlKey && e.key === 'z') { e.preventDefault(); $('undoBtn').click(); }
-  else if (e.ctrlKey && e.key === 'y') { e.preventDefault(); $('redoBtn').click(); }
-});
-
-$('brushSize').addEventListener('input', e => { drawState.brushSize = parseInt(e.target.value); $('brushSizeVal').textContent = drawState.brushSize + 'px'; });
-$('transparency').addEventListener('input', e => { drawState.transparency = parseInt(e.target.value); $('transparencyVal').textContent = drawState.transparency + '%'; });
-$('eraserSize').addEventListener('input', e => { drawState.eraserSize = parseInt(e.target.value); $('eraserSizeVal').textContent = drawState.eraserSize + 'px'; });
-
-$('undoBtn').addEventListener('click', () => {
-  if (drawState.undoStack.length > 1) {
-    drawState.redoStack.push(drawState.undoStack.pop());
-    const img = new Image(); img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); };
-    img.src = drawState.undoStack[drawState.undoStack.length - 1];
+    this.connections = [];
   }
-});
+}
 
-$('redoBtn').addEventListener('click', () => {
-  if (drawState.redoStack.length > 0) {
-    const st = drawState.redoStack.pop(); drawState.undoStack.push(st);
-    const img = new Image(); img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); };
-    img.src = st;
+// ==========================================================================
+// 6. MAIN APPLICATION CONTROLLER
+// ==========================================================================
+class App {
+  constructor() {
+    this.canvas = new CanvasEngine();
+    this.color = new ColorEngine();
+    this.network = new NetworkManager();
+    
+    this.currentTool = 'brush';
+    this.currentColor = '#000000';
+    this.brushSize = 5;
+    this.opacity = 100;
+    this.eraserSize = 10;
+    
+    this.bindGlobalEvents();
   }
-});
 
-$('clearBtn').addEventListener('click', () => {
-  if (confirm('Are you sure you want to clear the canvas?')) {
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); saveState();
+  bindGlobalEvents() {
+    document.getElementById('promptInput').addEventListener('input', (e) => {
+      document.getElementById('charCount').textContent = e.target.value.length;
+    });
+    
+    // Brush cursor tracking
+    const cursor = document.getElementById('brushCursor');
+    document.addEventListener('mousemove', (e) => {
+      if (document.getElementById('view-game').classList.contains('hidden')) return;
+      const size = this.currentTool === 'eraser' ? this.eraserSize : this.brushSize;
+      cursor.style.width = `${size}px`;
+      cursor.style.height = `${size}px`;
+      cursor.style.left = `${e.clientX}px`;
+      cursor.style.top = `${e.clientY}px`;
+      cursor.style.display = 'block';
+    });
+    document.addEventListener('mouseleave', () => {
+      cursor.style.display = 'none';
+    });
   }
-});
 
-function getPos(e) {
-  const rect = canvas.getBoundingClientRect();
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  return { x: (clientX - rect.left) * (canvas.width / rect.width), y: (clientY - rect.top) * (canvas.height / rect.height) };
-}
-
-canvas.addEventListener('mousedown', startDraw);
-canvas.addEventListener('touchstart', e => { e.preventDefault(); startDraw(e); }, {passive: false});
-
-function startDraw(e) {
-  const pos = getPos(e);
-  if (drawState.tool === 'picker') { pickColor(pos.x, pos.y); return; }
-  if (drawState.tool === 'fill') { floodFill(Math.floor(pos.x), Math.floor(pos.y), drawState.color); saveState(); state.strokeCount++; return; }
-  if (drawState.tool === 'shape') { drawState.shapeStart = pos; return; }
-  drawState.isDrawing = true; drawState.lastX = pos.x; drawState.lastY = pos.y; state.strokeCount++;
-}
-
-document.addEventListener('mousemove', draw);
-document.addEventListener('touchmove', e => { e.preventDefault(); draw(e); }, {passive: false});
-
-function draw(e) {
-  if (!drawState.isDrawing && !drawState.shapeStart) return;
-  const pos = getPos(e);
-  if (drawState.shapeStart) {
-    const tempCanvas = document.createElement('canvas'); tempCanvas.width = canvas.width; tempCanvas.height = canvas.height;
-    const tempCtx = tempCanvas.getContext('2d'); tempCtx.drawImage(canvas, 0, 0);
-    drawShape(tempCtx, drawState.shapeStart.x, drawState.shapeStart.y, pos.x, pos.y);
-    ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(tempCanvas, 0, 0); return;
+  navigate(viewId) {
+    document.querySelectorAll('.app-container, .game-layout, .reveal-container').forEach(el => {
+      el.classList.add('hidden');
+    });
+    document.getElementById(viewId).classList.remove('hidden');
+    state.view = viewId;
   }
-  if (!drawState.isDrawing) return;
-  ctx.globalAlpha = drawState.transparency / 100;
-  if (drawState.tool === 'eraser') {
-    ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.moveTo(drawState.lastX, drawState.lastY); ctx.lineTo(pos.x, pos.y);
-    ctx.strokeStyle = 'rgba(0,0,0,1)'; ctx.lineWidth = drawState.eraserSize; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
-    ctx.globalCompositeOperation = 'source-over';
-  } else {
-    ctx.beginPath(); ctx.moveTo(drawState.lastX, drawState.lastY); ctx.lineTo(pos.x, pos.y);
-    ctx.strokeStyle = drawState.color; ctx.lineWidth = drawState.brushSize; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+
+  notify(message, type = 'info') {
+    const container = document.getElementById('notificationContainer');
+    const el = document.createElement('div');
+    el.className = `notification ${type}`;
+    el.innerHTML = `<span class="notification-text">${message}</span>`;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(100%)';
+      setTimeout(() => el.remove(), 300);
+    }, 3500);
   }
-  ctx.globalAlpha = 1; drawState.lastX = pos.x; drawState.lastY = pos.y;
-}
 
-document.addEventListener('mouseup', endDraw);
-document.addEventListener('touchend', endDraw);
-
-function endDraw(e) {
-  if (drawState.shapeStart) {
-    const pos = getPos(e); drawShape(ctx, drawState.shapeStart.x, drawState.shapeStart.y, pos.x, pos.y);
-    drawState.shapeStart = null; saveState(); state.strokeCount++; return;
+  generateCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    document.getElementById('createCode').value = code;
   }
-  if (drawState.isDrawing) { drawState.isDrawing = false; saveState(); }
-}
 
-function drawShape(context, x1, y1, x2, y2) {
-  const shape = $('shapeSelect').value;
-  context.globalAlpha = drawState.transparency / 100; context.strokeStyle = drawState.color; context.lineWidth = drawState.brushSize; context.lineCap = 'round'; context.lineJoin = 'round'; context.beginPath();
-  if (shape === 'rect') context.rect(x1, y1, x2 - x1, y2 - y1);
-  else if (shape === 'circle') { const radius = Math.hypot(x2 - x1, y2 - y1); context.arc(x1, y1, radius, 0, Math.PI * 2); }
-  else if (shape === 'line') { context.moveTo(x1, y1); context.lineTo(x2, y2); }
-  else if (shape === 'triangle') { context.moveTo(x1, y1); context.lineTo(x2, y2); context.lineTo(x1, y2); context.closePath(); }
-  context.stroke(); context.globalAlpha = 1;
-}
-
-function saveState() {
-  drawState.undoStack.push(canvas.toDataURL());
-  if (drawState.undoStack.length > 50) drawState.undoStack.shift();
-  drawState.redoStack = [];
-}
-
-// ===== COLOR SYSTEM =====
-let currentHue = 0, currentSaturation = 100, currentLightness = 50;
-
-function hslToRgb(h, s, l) {
-  s /= 100; l /= 100;
-  const k = n => (n + h / 30) % 12;
-  const a = s * Math.min(l, 1 - l);
-  const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))));
-  return { r: f(0), g: f(8), b: f(4) };
-}
-
-function rgbToHsl(r, g, b) {
-  r /= 255; g /= 255; b /= 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b);
-  let h, s, l = (max + min) / 2;
-  if (max === min) { h = s = 0; } else {
-    const d = max - min; s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    switch (max) { case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break; case g: h = ((b - r) / d + 2) / 6; break; case b: h = ((r - g) / d + 4) / 6; break; }
+  // --- SOLO MODE ---
+  startSolo() {
+    state.mode = 'solo';
+    state.drawingTime = parseInt(document.getElementById('soloTimeSlider').value);
+    state.playerName = 'Artist';
+    state.players = [{ id: state.playerId, name: 'Artist' }];
+    this.navigate('view-prompt');
+    this.startPromptTimer(true);
   }
-  return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
-}
 
-function rgbToHex(r, g, b) { return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join(''); }
-function hexToRgb(hex) { const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex); return result ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) } : { r: 0, g: 0, b: 0 }; }
-
-function updateColorFromHSL() {
-  const rgb = hslToRgb(currentHue, currentSaturation, currentLightness);
-  const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
-  drawState.color = hex; $('colorPreview').style.background = hex; $('hexInput').value = hex.toUpperCase();
-  drawLightnessSlider();
-}
-
-function initColorWheel() {
-  const c = $('colorWheelCanvas'), ctx = c.getContext('2d'), cx = c.width / 2, cy = c.height / 2, r = Math.min(cx, cy) - 10;
-  for (let angle = 0; angle < 360; angle++) {
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, (angle - 1) * Math.PI / 180, (angle + 1) * Math.PI / 180); ctx.closePath();
-    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    grad.addColorStop(0, 'hsl(' + angle + ', 10%, 100%)'); grad.addColorStop(1, 'hsl(' + angle + ', 100%, 50%)');
-    ctx.fillStyle = grad; ctx.fill();
+  // --- MULTIPLAYER MODE ---
+  createRoom() {
+    const name = document.getElementById('createName').value.trim() || 'Host';
+    const code = document.getElementById('createCode').value.trim().toUpperCase();
+    if (!code) return this.notify('Please generate or enter a room code', 'error');
+    
+    state.mode = 'multi';
+    state.isHost = true;
+    state.playerName = name;
+    state.roomCode = code;
+    state.drawingTime = parseInt(document.getElementById('multiTimeSlider').value);
+    state.players = [{ id: state.playerId, name: name }];
+    
+    this.network.initHost(code);
   }
-  let dragging = false;
-  c.addEventListener('mousedown', () => dragging = true);
-  document.addEventListener('mouseup', () => dragging = false);
-  c.addEventListener('click', pickFromWheel);
-  c.addEventListener('mousemove', e => { if (dragging) pickFromWheel(e); });
-  
-  function pickFromWheel(e) {
-    const rect = c.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * (c.width / rect.width), y = (e.clientY - rect.top) * (c.height / rect.height);
-    const pixel = ctx.getImageData(x, y, 1, 1).data;
+
+  joinRoom() {
+    const name = document.getElementById('joinName').value.trim() || 'Player';
+    const code = document.getElementById('joinCode').value.trim().toUpperCase();
+    if (!code) return this.notify('Please enter a room code', 'error');
+    
+    state.mode = 'multi';
+    state.isHost = false;
+    state.playerName = name;
+    state.roomCode = code;
+    
+    this.network.initClient(code);
+  }
+
+  onConnected() {
+    this.navigate('view-waiting');
+    this.updateWaitingRoom();
+  }
+
+  updateWaitingRoom() {
+    document.getElementById('waitingRoomCode').textContent = state.roomCode;
+    document.getElementById('playerCount').textContent = state.players.length;
+    
+    const list = document.getElementById('playerList');
+    list.innerHTML = state.players.map(p => `
+      <div style="background: var(--color-surface); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--color-border); display: flex; align-items: center; gap: 0.75rem;">
+        <div style="width: 32px; height: 32px; background: var(--color-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+          ${p.name.charAt(0).toUpperCase()}
+        </div>
+        <div style="flex: 1; font-weight: 600;">${p.name} ${p.id === state.playerId ? '(You)' : ''}</div>
+      </div>
+    `).join('');
+    
+    if (state.isHost) {
+      document.getElementById('startSessionBtn').classList.remove('hidden');
+    }
+  }
+
+  leaveRoom() {
+    this.network.disconnect();
+    this.navigate('view-lobby');
+  }
+
+  startMultiplayerGame() {
+    if (state.players.length < 2) {
+      return this.notify('Minimum 2 players required to start', 'warning');
+    }
+    state.phase = 'PROMPT';
+    this.network.broadcast({ type: 'PHASE_CHANGE', payload: { phase: 'PROMPT', currentRound: 1, prompts: {}, drawings: {} } });
+    this.routeView();
+  }
+
+  // --- GAME LOGIC ---
+  routeView() {
+    if (state.mode === 'solo') {
+      this.navigate('view-game');
+      this.setupGameCanvas();
+    } else {
+      if (state.phase === 'PROMPT') {
+        this.navigate('view-prompt');
+        this.startPromptTimer(false);
+      } else if (state.phase === 'DRAW') {
+        this.navigate('view-game');
+        this.setupGameCanvas();
+      } else if (state.phase === 'REVEAL') {
+        this.navigate('view-reveal');
+        this.renderReveal();
+      }
+    }
+  }
+
+  startPromptTimer(isSolo) {
+    let timeLeft = isSolo ? 999 : CONFIG.PROMPT_TIME_LIMIT;
+    const display = document.getElementById('promptTimer');
+    display.textContent = isSolo ? '∞' : timeLeft;
+    
+    if (state.promptInterval) clearInterval(state.promptInterval);
+    
+    if (!isSolo) {
+      state.promptInterval = setInterval(() => {
+        timeLeft--;
+        display.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(state.promptInterval);
+          this.submitPrompt(true); // Auto-submit
+        }
+      }, 1000);
+    }
+  }
+
+  autoGeneratePrompt() {
+    const prompt = CONFIG.AUTO_PROMPTS[Math.floor(Math.random() * CONFIG.AUTO_PROMPTS.length)];
+    const input = document.getElementById('promptInput');
+    input.value = prompt;
+    document.getElementById('charCount').textContent = prompt.length;
+  }
+
+  submitPrompt(isAuto = false) {
+    if (state.promptInterval) clearInterval(state.promptInterval);
+    
+    let text = document.getElementById('promptInput').value.trim();
+    if (!text) text = "A mysterious object"; // Fallback
+    
+    state.prompts[state.playerId] = text;
+    
+    if (state.mode === 'solo') {
+      state.currentPrompt = text;
+      state.promptAuthor = 'You';
+      state.phase = 'DRAW';
+      this.routeView();
+    } else {
+      if (state.isHost) {
+        this.checkPhaseCompletion();
+      } else {
+        this.network.broadcast({ type: 'PROMPT_SUBMIT', payload: { playerId: state.playerId, text: text } });
+        this.notify('Prompt submitted. Waiting for others...', 'success');
+        document.getElementById('promptInput').disabled = true;
+      }
+    }
+  }
+
+  checkPhaseCompletion() {
+    if (state.phase === 'PROMPT' && Object.keys(state.prompts).length >= state.players.length) {
+      this.assignTargets();
+      state.phase = 'DRAW';
+      state.currentRound = 1;
+      this.network.broadcast({ 
+        type: 'PHASE_CHANGE', 
+        payload: { phase: 'DRAW', currentRound: 1, prompts: state.prompts, drawings: {} } 
+      });
+      this.routeView();
+    } else if (state.phase === 'DRAW') {
+      const allDone = state.players.every(p => 
+        state.drawings[p.id] && state.drawings[p.id].length >= state.currentRound
+      );
+      
+      if (allDone) {
+        if (state.currentRound < state.players.length) {
+          state.currentRound++;
+          this.assignTargets();
+          this.network.broadcast({ 
+            type: 'PHASE_CHANGE', 
+            payload: { phase: 'DRAW', currentRound: state.currentRound, prompts: state.prompts, drawings: state.drawings } 
+          });
+          this.routeView();
+        } else {
+          state.phase = 'REVEAL';
+          this.network.broadcast({ 
+            type: 'PHASE_CHANGE', 
+            payload: { phase: 'REVEAL', prompts: state.prompts, drawings: state.drawings } 
+          });
+          this.routeView();
+        }
+      }
+    }
+  }
+
+  assignTargets() {
+    const ids = state.players.map(p => p.id);
+    ids.forEach((id, index) => {
+      // Shift backwards by currentRound
+      const targetIdx = (index - state.currentRound + ids.length) % ids.length;
+      if (id === state.playerId) {
+        state.myTargetId = ids[targetIdx];
+      }
+    });
+  }
+
+  setupGameCanvas() {
+    // Ensure canvas is visible before resizing
+    setTimeout(() => {
+      this.canvas.resize();
+      this.color.updateUI(); // Re-render color picker
+      
+      if (state.mode === 'multi' && state.myTargetId && state.drawings[state.myTargetId]) {
+        const history = state.drawings[state.myTargetId];
+        if (history.length > 0) {
+          this.canvas.loadFromUrl(history[history.length - 1]);
+        } else {
+          this.canvas.clear();
+        }
+      } else if (state.mode === 'solo') {
+        this.canvas.clear();
+      }
+      
+      const targetPlayer = state.players.find(p => p.id === state.myTargetId);
+      document.getElementById('activePromptText').textContent = state.prompts[state.myTargetId] || 'Unknown Prompt';
+      document.getElementById('activePromptAuthor').textContent = targetPlayer ? targetPlayer.name : 'Unknown';
+      
+      if (state.mode === 'solo') {
+        document.getElementById('pauseBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('pauseBtn').classList.add('hidden');
+      }
+      
+      this.startGameTimer();
+    }, 100);
+  }
+
+  startGameTimer() {
+    state.timeLeft = state.drawingTime;
+    state.startTime = Date.now();
+    state.isPaused = false;
+    this.updateTimerDisplay();
+    
+    if (state.timerInterval) clearInterval(state.timerInterval);
+    state.timerInterval = setInterval(() => {
+      if (!state.isPaused) {
+        state.timeLeft--;
+        this.updateTimerDisplay();
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerInterval);
+          this.finishDrawing();
+        }
+      }
+    }, 1000);
+  }
+
+  updateTimerDisplay() {
+    const el = document.getElementById('gameTimer');
+    const m = Math.floor(state.timeLeft / 60);
+    const s = state.timeLeft % 60;
+    el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+    
+    el.classList.remove('warning', 'danger');
+    if (state.timeLeft <= 10) el.classList.add('danger');
+    else if (state.timeLeft <= 30) el.classList.add('warning');
+  }
+
+  togglePause() {
+    state.isPaused = !state.isPaused;
+    const overlay = document.getElementById('pauseOverlay');
+    const btn = document.getElementById('pauseBtn');
+    
+    if (state.isPaused) {
+      overlay.classList.remove('hidden');
+      btn.textContent = '▶️ Resume Timer';
+    } else {
+      overlay.classList.add('hidden');
+      btn.textContent = '⏸️ Pause Timer';
+    }
+  }
+
+  finishDrawing() {
+    clearInterval(state.timerInterval);
+    const dataUrl = this.canvas.exportData();
+    
+    if (!state.drawings[state.playerId]) state.drawings[state.playerId] = [];
+    state.drawings[state.playerId].push(dataUrl);
+    
+    if (state.mode === 'solo') {
+      state.phase = 'REVEAL';
+      this.routeView();
+    } else {
+      if (state.isHost) {
+        this.checkPhaseCompletion();
+      } else {
+        this.network.broadcast({ type: 'DRAWING_SUBMIT', payload: { playerId: state.playerId, dataUrl: dataUrl } });
+        this.notify('Drawing submitted. Waiting for others...', 'success');
+      }
+    }
+  }
+
+  // --- TOOL ACTIONS ---
+  setTool(tool) {
+    this.currentTool = tool;
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tool === tool);
+    });
+  }
+
+  updateBrushSize(val) {
+    this.brushSize = parseInt(val);
+    document.getElementById('brushSizeVal').textContent = val;
+  }
+
+  updateOpacity(val) {
+    this.opacity = parseInt(val);
+    document.getElementById('opacityVal').textContent = val;
+  }
+
+  updateEraserSize(val) {
+    this.eraserSize = parseInt(val);
+    document.getElementById('eraserSizeVal').textContent = val;
+  }
+
+  undo() { this.canvas.undo(); }
+  redo() { this.canvas.redo(); }
+  clearCanvas() { 
+    if (confirm('Clear the entire canvas?')) this.canvas.clear(); 
+  }
+
+  pickColor(x, y) {
+    // Get color from canvas at CSS coordinates
+    const rect = this.canvas.canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const pixel = this.canvas.ctx.getImageData(x * dpr, y * dpr, 1, 1).data;
     if (pixel[3] === 0) return;
-    const hsl = rgbToHsl(pixel[0], pixel[1], pixel[2]);
-    currentHue = hsl.h; currentSaturation = hsl.s;
-    updateColorFromHSL();
+    
+    const hex = `#${[pixel[0], pixel[1], pixel[2]].map(v => v.toString(16).padStart(2, '0')).join('')}`;
+    this.color.setFromHex(hex);
+    this.setTool('brush');
+    this.notify('Color sampled', 'success');
   }
-  
-  initLightnessSlider();
-  updateColorFromHSL();
+
+  handleHexInput(val) {
+    if (val.length === 6) {
+      this.color.setFromHex('#' + val);
+    }
+  }
+
+  // --- REVEAL ---
+  renderReveal() {
+    const grid = document.getElementById('revealGrid');
+    grid.innerHTML = '';
+    
+    state.players.forEach(player => {
+      const prompt = state.prompts[player.id] || 'No prompt defined';
+      const history = state.drawings[player.id] || [];
+      const finalImage = history.length > 0 ? history[history.length - 1] : '';
+      
+      const card = document.createElement('div');
+      card.className = 'reveal-card';
+      card.innerHTML = `
+        <div class="reveal-image-wrapper">
+          ${finalImage ? `<img src="${finalImage}" class="reveal-image" alt="Drawing">` : '<div style="color:#999;">No drawing submitted</div>'}
+        </div>
+        <div class="reveal-info">
+          <div class="reveal-prompt">"${prompt}"</div>
+          <div class="reveal-meta">Original prompt by: <strong>${player.name}</strong></div>
+          ${finalImage ? `<button class="btn btn-secondary btn-sm" onclick="app.downloadImage('${finalImage}', '${player.name}_art.jpg')">⬇️ Download</button>` : ''}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  downloadImage(dataUrl, filename) {
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = dataUrl;
+    link.click();
+    this.notify('Image downloaded', 'success');
+  }
+
+  returnToLobby() {
+    this.network.disconnect();
+    // Reset state
+    state.players = [];
+    state.prompts = {};
+    state.drawings = {};
+    state.phase = undefined;
+    this.navigate('view-lobby');
+  }
 }
 
-function initLightnessSlider() {
-  const slider = $('lightnessSlider'), ctx = slider.getContext('2d');
-  drawLightnessSlider();
-  let dragging = false;
-  slider.addEventListener('mousedown', () => dragging = true);
-  document.addEventListener('mouseup', () => dragging = false);
-  slider.addEventListener('click', pickFromSlider);
-  slider.addEventListener('mousemove', e => { if (dragging) pickFromSlider(e); });
-  
-  function pickFromSlider(e) {
-    const rect = slider.getBoundingClientRect();
-    const ratio = (e.clientY - rect.top) / rect.height;
-    currentLightness = Math.round(100 - (ratio * 100));
-    currentLightness = Math.max(0, Math.min(100, currentLightness));
-    updateColorFromHSL();
-  }
-}
+// Initialize Application
+const app = new App();
 
-function drawLightnessSlider() {
-  const slider = $('lightnessSlider'), ctx = slider.getContext('2d');
-  const grad = ctx.createLinearGradient(0, 0, 0, slider.height);
-  grad.addColorStop(0, `hsl(${currentHue}, ${currentSaturation}%, 100%)`);
-  grad.addColorStop(0.5, `hsl(${currentHue}, ${currentSaturation}%, 50%)`);
-  grad.addColorStop(1, `hsl(${currentHue}, ${currentSaturation}%, 0%)`);
-  ctx.fillStyle = grad; ctx.fillRect(0, 0, slider.width, slider.height);
-  const indicatorY = ((100 - currentLightness) / 100) * slider.height;
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, indicatorY); ctx.lineTo(slider.width, indicatorY); ctx.stroke();
-  ctx.strokeStyle = '#000000'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, indicatorY); ctx.lineTo(slider.width, indicatorY); ctx.stroke();
-}
-
-$('hexInput').addEventListener('input', e => {
-  let value = e.target.value.trim();
-  if (!value.startsWith('#')) value = '#' + value;
-  if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
-    const rgb = hexToRgb(value); const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
-    currentHue = hsl.h; currentSaturation = hsl.s; currentLightness = hsl.l;
-    drawState.color = value; $('colorPreview').style.background = value; drawLightnessSlider();
-  }
+// Slider UI updates
+document.getElementById('soloTimeSlider').addEventListener('input', (e) => {
+  const val = parseInt(e.target.value);
+  const m = Math.floor(val / 60);
+  const s = val % 60;
+  document.getElementById('soloTimeValue').textContent = `${m}:${s.toString().padStart(2, '0')}`;
 });
 
-function pickColor(x, y) {
-  const pixel = ctx.getImageData(x, y, 1, 1).data;
-  const hex = rgbToHex(pixel[0], pixel[1], pixel[2]);
-  const hsl = rgbToHsl(pixel[0], pixel[1], pixel[2]);
-  currentHue = hsl.h; currentSaturation = hsl.s; currentLightness = hsl.l;
-  drawState.color = hex; $('colorPreview').style.background = hex; $('hexInput').value = hex.toUpperCase();
-  drawLightnessSlider();
-  showNotification('Color picked!', 'success');
-}
-
-function floodFill(startX, startY, fillColor) {
-  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const data = imageData.data, width = canvas.width, height = canvas.height;
-  const startIdx = (startY * width + startX) * 4;
-  const startR = data[startIdx], startG = data[startIdx + 1], startB = data[startIdx + 2];
-  const fill = hexToRgb(fillColor);
-  if (startR === fill.r && startG === fill.g && startB === fill.b) return;
-  const stack = [[startX, startY]], visited = new Set();
-  while (stack.length > 0) {
-    const [x, y] = stack.pop(); const key = `${x},${y}`;
-    if (visited.has(key) || x < 0 || x >= width || y < 0 || y >= height) continue;
-    const idx = (y * width + x) * 4;
-    if (data[idx] !== startR || data[idx + 1] !== startG || data[idx + 2] !== startB) continue;
-    visited.add(key); data[idx] = fill.r; data[idx + 1] = fill.g; data[idx + 2] = fill.b; data[idx + 3] = 255;
-    stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
-  }
-  ctx.putImageData(imageData, 0, 0);
-}
-
-const brushCursor = $('brushCursor');
-canvas.addEventListener('mousemove', e => {
-  const size = drawState.tool === 'eraser' ? drawState.eraserSize : drawState.brushSize;
-  brushCursor.style.width = size + 'px'; brushCursor.style.height = size + 'px';
-  brushCursor.style.left = (e.clientX - size / 2) + 'px'; brushCursor.style.top = (e.clientY - size / 2) + 'px';
-  brushCursor.style.display = 'block';
+document.getElementById('multiTimeSlider').addEventListener('input', (e) => {
+  const val = parseInt(e.target.value);
+  const m = Math.floor(val / 60);
+  const s = val % 60;
+  document.getElementById('multiTimeValue').textContent = `${m}:${s.toString().padStart(2, '0')}`;
 });
-canvas.addEventListener('mouseleave', () => { brushCursor.style.display = 'none'; });
-$('promptInput').addEventListener('input', updateCharCounter);
-
-showScreen('lobby');
 </script>
 </body>
 </html>

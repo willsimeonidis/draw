@@ -22,23 +22,18 @@
       radial-gradient(at 80% 70%, rgba(236,72,153,0.08) 0px, transparent 50%);
   }
 
-  /* —— ANIMATIONS —— */
   @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes slideIn { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
   @keyframes slideInRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
   @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
   @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
   @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
-  @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
   @keyframes glow { 0%, 100% { box-shadow: 0 0 20px rgba(99,102,241,0.3); } 50% { box-shadow: 0 0 40px rgba(99,102,241,0.6); } }
   @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes confetti { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
   .hidden { display: none !important; }
   
-  /* —— BUTTONS —— */
   .btn {
     background: linear-gradient(135deg, var(--primary), var(--primary-hover));
     color: white; border: none; border-radius: 12px;
@@ -46,19 +41,12 @@
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden;
     box-shadow: 0 4px 20px rgba(99,102,241,0.3);
   }
-  .btn::before {
-    content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0;
-    border-radius: 50%; background: rgba(255,255,255,0.3);
-    transform: translate(-50%, -50%); transition: width 0.6s, height 0.6s;
-  }
-  .btn:hover::before { width: 300px; height: 300px; }
   .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.5); }
   .btn:active { transform: translateY(0) scale(0.98); }
   .btn-secondary { background: var(--surface-light); box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
   .btn-secondary:hover { background: #2a2a3d; }
   .btn-small { padding: 10px 18px; font-size: 14px; }
 
-  /* —— LOBBY —— */
   #lobby {
     width: 100%; max-width: 500px; padding: 60px 24px; text-align: center;
     animation: fadeIn 0.6s ease;
@@ -71,25 +59,27 @@
   }
   .subtitle { color: var(--text-dim); font-size: 16px; margin-bottom: 48px; animation: fadeIn 0.6s ease 0.2s both; }
   
-  .lobby-buttons { display: flex; flex-direction: column; gap: 16px; animation: fadeIn 0.6s ease 0.4s both; }
+  .lobby-buttons { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 16px; 
+    align-items: center;
+    animation: fadeIn 0.6s ease 0.4s both; 
+  }
   .lobby-btn {
     background: linear-gradient(135deg, var(--surface), var(--surface-light));
     border: 2px solid rgba(99,102,241,0.2); border-radius: 16px;
     padding: 32px; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden;
+    width: 100%;
+    max-width: 400px;
   }
-  .lobby-btn::before {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(236,72,153,0.1));
-    opacity: 0; transition: opacity 0.3s;
-  }
-  .lobby-btn:hover::before { opacity: 1; }
   .lobby-btn:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 12px 40px rgba(99,102,241,0.3); }
-  .lobby-btn h3 { font-size: 24px; margin-bottom: 8px; position: relative; z-index: 1; }
-  .lobby-btn p { color: var(--text-dim); font-size: 14px; position: relative; z-index: 1; }
+  .lobby-btn h3 { font-size: 24px; margin-bottom: 8px; }
+  .lobby-btn p { color: var(--text-dim); font-size: 14px; }
 
-  /* —— FORMS —— */
   .form-screen {
     width: 100%; max-width: 500px; padding: 60px 24px; animation: scaleIn 0.4s ease;
+    margin: 0 auto;
   }
   .form-screen h2 { font-size: 32px; margin-bottom: 8px; animation: slideDown 0.5s ease; }
   .form-screen .desc { color: var(--text-dim); margin-bottom: 32px; animation: slideDown 0.5s ease 0.1s both; }
@@ -102,14 +92,10 @@
     transition: all 0.3s;
   }
   .input-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(99,102,241,0.1); }
-  
-  .char-counter { text-align: right; font-size: 12px; color: var(--text-dim); margin-top: 6px; }
-  .char-counter.warning { color: var(--warning); }
-  .char-counter.danger { color: var(--danger); }
 
-  /* —— WAITING ROOM —— */
   #waiting-room {
     width: 100%; max-width: 600px; padding: 40px 24px; animation: fadeIn 0.6s ease;
+    margin: 0 auto;
   }
   .room-code-display {
     background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(236,72,153,0.15));
@@ -134,11 +120,10 @@
     font-weight: 700; font-size: 18px;
   }
   .player-name { font-weight: 600; flex: 1; }
-  .player-status { font-size: 12px; color: var(--success); }
 
-  /* —— PROMPT SCREEN —— */
   #prompt-screen {
     width: 100%; max-width: 600px; padding: 60px 24px; animation: scaleIn 0.5s ease;
+    margin: 0 auto;
   }
   .prompt-timer {
     font-size: 64px; font-weight: 900; text-align: center; margin-bottom: 24px;
@@ -152,8 +137,10 @@
     outline: none; transition: all 0.3s; min-height: 150px;
   }
   .prompt-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(99,102,241,0.1); }
+  .char-counter { text-align: right; font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+  .char-counter.warning { color: var(--warning); }
+  .char-counter.danger { color: var(--danger); }
 
-  /* —— GAME UI —— */
   #game-ui {
     width: 100%; height: 100vh; display: flex; flex-direction: column;
     animation: fadeIn 0.5s ease;
@@ -186,13 +173,11 @@
   }
   canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-  /* —— TOOLBAR —— */
   .toolbar {
     background: var(--surface); padding: 16px 24px; display: flex; align-items: center; gap: 16px;
     border-top: 1px solid rgba(99,102,241,0.1); animation: slideUp 0.4s ease;
     overflow-x: auto;
   }
-  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
   
   .tool-group { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--surface-light); border-radius: 10px; }
   .tool-btn {
@@ -226,7 +211,6 @@
   }
   .slider-btn:hover { background: var(--primary); }
 
-  /* —— CHAT —— */
   .chat-panel {
     width: 320px; background: var(--surface); border-left: 1px solid rgba(99,102,241,0.1);
     display: flex; flex-direction: column; animation: slideInRight 0.4s ease;
@@ -254,18 +238,18 @@
   }
   .chat-toggle:hover { transform: scale(1.1); }
 
-  /* —— GUESS SCREEN —— */
   #guess-screen {
     width: 100%; max-width: 600px; padding: 60px 24px; animation: scaleIn 0.5s ease;
+    margin: 0 auto;
   }
   .guess-image {
     width: 100%; max-height: 400px; object-fit: contain; background: #fff;
     border-radius: 12px; margin-bottom: 24px; border: 2px solid rgba(99,102,241,0.2);
   }
 
-  /* —— REVEAL SCREEN —— */
   #reveal {
     width: 100%; max-width: 1200px; padding: 40px 24px; animation: fadeIn 0.6s ease;
+    margin: 0 auto;
   }
   .reveal-header { text-align: center; margin-bottom: 48px; }
   .reveal-header h2 { font-size: 48px; margin-bottom: 12px; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
@@ -294,21 +278,17 @@
   }
   .guess-item.correct { border: 1px solid var(--success); }
 
-  /* —— LOADING OVERLAY —— */
-  #loading {
-    position: fixed; inset: 0; background: rgba(10,10,15,0.95); backdrop-filter: blur(8px);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000;
+  .notification {
+    position: fixed; top: 24px; right: 24px; background: var(--surface);
+    border: 2px solid var(--primary); border-radius: 12px; padding: 16px 24px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5); z-index: 1000;
+    animation: slideInRight 0.4s ease;
   }
-  .loader {
-    width: 60px; height: 60px; border: 4px solid var(--surface-light);
-    border-top-color: var(--primary); border-radius: 50%; animation: rotate 1s linear infinite;
-  }
-  .loader-text { margin-top: 24px; font-size: 18px; font-weight: 600; }
+  .notification.error { border-color: var(--danger); }
 </style>
 </head>
 <body>
 
-<!-- LOBBY -->
 <div id="lobby">
   <div class="logo">ArtChain</div>
   <div class="subtitle">Collaborative drawing. Evolving art. Final guess.</div>
@@ -325,7 +305,6 @@
   </div>
 </div>
 
-<!-- CREATE ROOM -->
 <div id="create-screen" class="form-screen hidden">
   <h2>Create a Room</h2>
   <div class="desc">Set up your game and share the code with friends</div>
@@ -347,7 +326,6 @@
   <button class="btn btn-secondary" id="createBack" style="margin-top:12px;">Back</button>
 </div>
 
-<!-- JOIN ROOM -->
 <div id="join-screen" class="form-screen hidden">
   <h2>Join a Room</h2>
   <div class="desc">Enter the code shared by the host</div>
@@ -366,7 +344,6 @@
   <button class="btn btn-secondary" id="joinBack" style="margin-top:12px;">Back</button>
 </div>
 
-<!-- WAITING ROOM -->
 <div id="waiting-room" class="hidden">
   <div class="room-code-display">
     <div class="label">Room Code</div>
@@ -378,10 +355,9 @@
     <div id="playersList"></div>
   </div>
   
-  <button class="btn" id="startGameBtn" class="hidden">Start Game (Host Only)</button>
+  <button class="btn hidden" id="startGameBtn">Start Game (Host Only)</button>
 </div>
 
-<!-- PROMPT SCREEN -->
 <div id="prompt-screen" class="hidden">
   <div class="prompt-timer" id="promptTimer">30</div>
   <h2 style="text-align:center; margin-bottom:8px;">Write Your Prompt</h2>
@@ -391,7 +367,6 @@
   <button class="btn" id="submitPrompt" style="margin-top:24px; width:100%;">Submit Prompt</button>
 </div>
 
-<!-- GAME UI -->
 <div id="game-ui" class="hidden">
   <div class="top-bar">
     <div>
@@ -439,7 +414,6 @@
         <option value="line">Line</option>
         <option value="triangle">Triangle</option>
       </select>
-      <button class="tool-btn hidden" id="rotateShape" title="Rotate Shape">🔄</button>
     </div>
     
     <div class="tool-group color-picker-wrapper">
@@ -492,7 +466,6 @@
   <button class="chat-toggle" id="chatToggle">💬</button>
 </div>
 
-<!-- GUESS SCREEN -->
 <div id="guess-screen" class="hidden">
   <h2 style="text-align:center; margin-bottom:8px;">Guess the Original Prompt</h2>
   <div class="desc" style="text-align:center; margin-bottom:24px;">Look at the final drawing. What was the original prompt?</div>
@@ -501,57 +474,26 @@
   <button class="btn" id="submitGuess" style="margin-top:24px; width:100%;">Submit Guess</button>
 </div>
 
-<!-- REVEAL SCREEN -->
 <div id="reveal" class="hidden"></div>
 
-<!-- LOADING -->
-<div id="loading" class="hidden">
-  <div class="loader"></div>
-  <div class="loader-text">Connecting...</div>
-</div>
-
-<!-- Firebase SDK -->
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 
 <script>
-// ==========================================
-// FIREBASE CONFIG (Replace with your own)
-// ==========================================
-const firebaseConfig = {
-  apiKey: "AIzaSyDemoKeyReplaceWithYourOwn",
-  authDomain: "artchain-demo.firebaseapp.com",
-  databaseURL: "https://artchain-demo-default-rtdb.firebaseio.com",
-  projectId: "artchain-demo",
-  storageBucket: "artchain-demo.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abcdef123456"
-};
-
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-
-// ==========================================
-// GAME STATE
-// ==========================================
 const state = {
   room: '', playerName: '', playerId: '', isHost: false,
   phase: 'LOBBY', players: [], prompts: {}, drawings: {}, guesses: {},
   currentRound: 1, myTargetId: null, timerInterval: null, timeLeft: 0,
-  chatMessages: [], chatVisible: false
+  chatMessages: [], chatVisible: false,
+  peer: null, connections: []
 };
 
-// Generate unique player ID
 state.playerId = 'player_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
 
-// ==========================================
-// DOM ELEMENTS
-// ==========================================
 const $ = id => document.getElementById(id);
 const screens = {
   lobby: $('lobby'), create: $('create-screen'), join: $('join-screen'),
   waiting: $('waiting-room'), prompt: $('prompt-screen'), game: $('game-ui'),
-  guess: $('guess-screen'), reveal: $('reveal'), loading: $('loading')
+  guess: $('guess-screen'), reveal: $('reveal')
 };
 
 function showScreen(name) {
@@ -559,9 +501,14 @@ function showScreen(name) {
   if (screens[name]) screens[name].classList.remove('hidden');
 }
 
-// ==========================================
-// LOBBY LOGIC
-// ==========================================
+function showNotification(message, isError = false) {
+  const notif = document.createElement('div');
+  notif.className = 'notification' + (isError ? ' error' : '');
+  notif.textContent = message;
+  document.body.appendChild(notif);
+  setTimeout(() => notif.remove(), 3000);
+}
+
 $('createRoomBtn').addEventListener('click', () => showScreen('create'));
 $('joinRoomBtn').addEventListener('click', () => showScreen('join'));
 $('createBack').addEventListener('click', () => showScreen('lobby'));
@@ -577,98 +524,108 @@ $('generateCodeBtn').addEventListener('click', () => {
 $('createRoomSubmit').addEventListener('click', () => {
   const name = $('createName').value.trim();
   const code = $('createCode').value.trim().toUpperCase();
-  if (!name || !code) return alert('Please enter your name and a room code');
+  if (!name || !code) return showNotification('Please enter your name and a room code', true);
   
   state.playerName = name;
   state.room = code;
   state.isHost = true;
+  state.players = [{ id: state.playerId, name: state.playerName }];
   
-  showScreen('loading');
+  state.peer = new Peer('artchain-' + code);
   
-  // Create room in Firebase
-  db.ref('rooms/' + state.room).set({
-    host: state.playerId,
-    players: { [state.playerId]: { name: state.playerName, ready: false } },
-    phase: 'LOBBY',
-    prompts: {},
-    drawings: {},
-    guesses: {},
-    chat: []
-  }).then(() => {
-    listenToRoom();
+  state.peer.on('open', id => {
     showScreen('waiting');
+    updateWaitingRoom();
+  });
+  
+  state.peer.on('connection', conn => {
+    conn.on('open', () => {
+      state.connections.push(conn);
+      conn.on('data', data => handleData(data, conn));
+    });
+  });
+  
+  state.peer.on('error', err => {
+    showNotification('Error: ' + err.type, true);
   });
 });
 
 $('joinRoomSubmit').addEventListener('click', () => {
   const name = $('joinName').value.trim();
   const code = $('joinCode').value.trim().toUpperCase();
-  if (!name || !code) return alert('Please enter your name and room code');
+  if (!name || !code) return showNotification('Please enter your name and room code', true);
   
   state.playerName = name;
   state.room = code;
   state.isHost = false;
   
-  showScreen('loading');
+  state.peer = new Peer();
   
-  // Join existing room
-  db.ref('rooms/' + state.room + '/players/' + state.playerId).set({
-    name: state.playerName,
-    ready: false
-  }).then(() => {
-    listenToRoom();
-    showScreen('waiting');
-  }).catch(() => alert('Room not found'));
+  state.peer.on('open', id => {
+    const conn = state.peer.connect('artchain-' + code);
+    
+    conn.on('open', () => {
+      state.connections.push(conn);
+      conn.send({ type: 'JOIN', playerId: state.playerId, playerName: state.playerName });
+      conn.on('data', data => handleData(data, conn));
+      showScreen('waiting');
+    });
+    
+    conn.on('error', err => {
+      showNotification('Could not connect to room', true);
+    });
+  });
+  
+  state.peer.on('error', err => {
+    showNotification('Room not found or connection error', true);
+  });
 });
 
-// ==========================================
-// FIREBASE LISTENERS
-// ==========================================
-function listenToRoom() {
-  const roomRef = db.ref('rooms/' + state.room);
-  
-  roomRef.on('value', snapshot => {
-    const data = snapshot.val();
-    if (!data) return;
-    
-    state.players = Object.entries(data.players || {}).map(([id, p]) => ({ id, ...p }));
-    state.phase = data.phase || 'LOBBY';
-    state.prompts = data.prompts || {};
-    state.drawings = data.drawings || {};
-    state.guesses = data.guesses || {};
-    state.chatMessages = data.chat || [];
-    
+function handleData(data, conn) {
+  if (data.type === 'JOIN') {
+    if (state.isHost) {
+      state.players.push({ id: data.playerId, name: data.playerName });
+      broadcastState();
+    }
+  } else if (data.type === 'STATE') {
+    Object.assign(state, data.state);
     updateUI();
-  });
-  
-  roomRef.child('chat').on('child_added', snapshot => {
-    const msg = snapshot.val();
-    addChatMessage(msg.author, msg.text, false);
-  });
+  } else if (data.type === 'PROMPT') {
+    state.prompts[data.playerId] = data.prompt;
+    if (state.isHost) checkAllPrompts();
+  } else if (data.type === 'DRAWING') {
+    if (!state.drawings[data.playerId]) state.drawings[data.playerId] = [];
+    state.drawings[data.playerId].push(data.dataUrl);
+    if (state.isHost) checkAllDrawings();
+  } else if (data.type === 'GUESS') {
+    state.guesses[data.playerId] = data.guess;
+    if (state.isHost) checkAllGuesses();
+  } else if (data.type === 'CHAT') {
+    addChatMessage(data.author, data.text);
+  }
+}
+
+function broadcastState() {
+  if (!state.isHost) return;
+  const stateData = {
+    type: 'STATE',
+    state: {
+      players: state.players,
+      phase: state.phase,
+      prompts: state.prompts,
+      drawings: state.drawings,
+      guesses: state.guesses,
+      currentRound: state.currentRound
+    }
+  };
+  state.connections.forEach(conn => conn.send(stateData));
+  updateUI();
 }
 
 function updateUI() {
   if (state.phase === 'LOBBY') {
     showScreen('waiting');
-    $('roomCodeDisplay').textContent = state.room;
-    $('playerCount').textContent = state.players.length;
-    
-    const list = $('playersList');
-    list.innerHTML = state.players.map(p => `
-      <div class="player-item">
-        <div class="player-avatar">${p.name[0].toUpperCase()}</div>
-        <div class="player-name">${p.name}</div>
-        <div class="player-status">${p.id === state.playerId ? '(You)' : ''}</div>
-      </div>
-    `).join('');
-    
-    if (state.isHost) {
-      $('startGameBtn').classList.remove('hidden');
-      $('startGameBtn').onclick = () => {
-        if (state.players.length < 2) return alert('Need at least 2 players');
-        db.ref('rooms/' + state.room + '/phase').set('PROMPT');
-      };
-    }
+    updateWaitingRoom();
   } else if (state.phase === 'PROMPT') {
     startPromptPhase();
   } else if (state.phase === 'DRAW') {
@@ -680,11 +637,30 @@ function updateUI() {
   }
 }
 
-// ==========================================
-// PROMPT PHASE
-// ==========================================
+function updateWaitingRoom() {
+  $('roomCodeDisplay').textContent = state.room;
+  $('playerCount').textContent = state.players.length;
+  
+  const list = $('playersList');
+  list.innerHTML = state.players.map(p => `
+    <div class="player-item">
+      <div class="player-avatar">${p.name[0].toUpperCase()}</div>
+      <div class="player-name">${p.name} ${p.id === state.playerId ? '(You)' : ''}</div>
+    </div>
+  `).join('');
+  
+  if (state.isHost && state.players.length >= 2) {
+    $('startGameBtn').classList.remove('hidden');
+    $('startGameBtn').onclick = () => {
+      state.phase = 'PROMPT';
+      broadcastState();
+    };
+  }
+}
+
 let promptTimerInterval;
 function startPromptPhase() {
+  if (state.phase !== 'PROMPT') return;
   showScreen('prompt');
   $('promptInput').value = '';
   $('charCount').textContent = '0';
@@ -719,36 +695,34 @@ function submitPrompt() {
   if (!prompt) return;
   
   clearInterval(promptTimerInterval);
-  db.ref('rooms/' + state.room + '/prompts/' + state.playerId).set(prompt);
+  state.prompts[state.playerId] = prompt;
   
-  // Check if all players have submitted
-  const roomRef = db.ref('rooms/' + state.room);
-  roomRef.once('value').then(snapshot => {
-    const data = snapshot.val();
-    const playerCount = Object.keys(data.players).length;
-    const promptCount = Object.keys(data.prompts || {}).length;
-    
-    if (promptCount >= playerCount) {
-      // All prompts submitted, move to DRAW phase
-      assignTargets();
-      db.ref('rooms/' + state.room + '/phase').set('DRAW');
-    }
-  });
+  if (state.isHost) {
+    checkAllPrompts();
+  } else {
+    state.connections.forEach(conn => conn.send({ type: 'PROMPT', playerId: state.playerId, prompt }));
+  }
+}
+
+function checkAllPrompts() {
+  if (Object.keys(state.prompts).length >= state.players.length) {
+    assignTargets();
+    state.phase = 'DRAW';
+    state.currentRound = 1;
+    broadcastState();
+  }
 }
 
 function assignTargets() {
   const playerIds = state.players.map(p => p.id);
   playerIds.forEach((id, index) => {
-    const targetIndex = (index - 1 + playerIds.length) % playerIds.length;
+    const targetIndex = (index - state.currentRound + playerIds.length) % playerIds.length;
     if (id === state.playerId) {
       state.myTargetId = playerIds[targetIndex];
     }
   });
 }
 
-// ==========================================
-// DRAW PHASE
-// ==========================================
 const canvas = $('drawCanvas');
 const ctx = canvas.getContext('2d');
 let currentTool = 'brush';
@@ -761,7 +735,6 @@ let lastX = 0, lastY = 0;
 let undoStack = [];
 let redoStack = [];
 let shapeStart = null;
-let currentShape = null;
 
 function resizeCanvas() {
   const container = $('canvasContainer');
@@ -769,7 +742,6 @@ function resizeCanvas() {
   canvas.width = rect.width;
   canvas.height = rect.height;
   
-  // Load previous drawing if exists
   if (state.myTargetId && state.drawings[state.myTargetId]) {
     const drawings = state.drawings[state.myTargetId];
     if (drawings.length > 0) {
@@ -786,6 +758,7 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 
 function startDrawPhase() {
+  if (state.phase !== 'DRAW') return;
   showScreen('game');
   setTimeout(resizeCanvas, 100);
   
@@ -831,37 +804,33 @@ function submitDrawing() {
   if (!state.drawings[state.playerId]) state.drawings[state.playerId] = [];
   state.drawings[state.playerId].push(dataUrl);
   
-  db.ref('rooms/' + state.room + '/drawings/' + state.playerId).set(state.drawings[state.playerId]);
-  
-  // Check if all players have drawn
-  const roomRef = db.ref('rooms/' + state.room);
-  roomRef.once('value').then(snapshot => {
-    const data = snapshot.val();
-    const playerCount = Object.keys(data.players).length;
-    let allDone = true;
-    
-    Object.keys(data.players).forEach(pid => {
-      if (!data.drawings[pid] || data.drawings[pid].length < state.currentRound) {
-        allDone = false;
-      }
-    });
-    
-    if (allDone) {
-      if (state.currentRound < playerCount) {
-        state.currentRound++;
-        assignTargets();
-        db.ref('rooms/' + state.room + '/currentRound').set(state.currentRound);
-        startDrawPhase();
-      } else {
-        db.ref('rooms/' + state.room + '/phase').set('GUESS');
-      }
-    }
-  });
+  if (state.isHost) {
+    checkAllDrawings();
+  } else {
+    state.connections.forEach(conn => conn.send({ type: 'DRAWING', playerId: state.playerId, dataUrl }));
+  }
 }
 
-// ==========================================
-// DRAWING TOOLS
-// ==========================================
+function checkAllDrawings() {
+  let allDone = true;
+  state.players.forEach(p => {
+    if (!state.drawings[p.id] || state.drawings[p.id].length < state.currentRound) {
+      allDone = false;
+    }
+  });
+  
+  if (allDone) {
+    if (state.currentRound < state.players.length) {
+      state.currentRound++;
+      assignTargets();
+      broadcastState();
+    } else {
+      state.phase = 'GUESS';
+      broadcastState();
+    }
+  }
+}
+
 function getPos(e) {
   const rect = canvas.getBoundingClientRect();
   const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -905,7 +874,6 @@ function draw(e) {
   const pos = getPos(e);
   
   if (shapeStart) {
-    // Preview shape
     const tempCanvas = document.createElement('canvas');
     tempCanvas.width = canvas.width;
     tempCanvas.height = canvas.height;
@@ -1057,9 +1025,6 @@ function hexToRgb(hex) {
   } : { r: 0, g: 0, b: 0 };
 }
 
-// ==========================================
-// UNDO/REDO
-// ==========================================
 function saveState() {
   undoStack.push(canvas.toDataURL());
   if (undoStack.length > 50) undoStack.shift();
@@ -1097,17 +1062,12 @@ $('clearBtn').addEventListener('click', () => {
   saveState();
 });
 
-// ==========================================
-// TOOLBAR CONTROLS
-// ==========================================
 document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     currentTool = btn.dataset.tool;
-    
     $('shapeSelect').classList.toggle('hidden', currentTool !== 'shape');
-    $('rotateShape').classList.add('hidden');
   });
 });
 
@@ -1171,9 +1131,6 @@ $('eraserSizeDown').addEventListener('click', () => {
   $('eraserSizeVal').textContent = eraserSize;
 });
 
-// ==========================================
-// CHAT
-// ==========================================
 $('chatToggle').addEventListener('click', () => {
   state.chatVisible = !state.chatVisible;
   $('chatPanel').classList.toggle('hidden', !state.chatVisible);
@@ -1189,32 +1146,25 @@ $('chatInput').addEventListener('keypress', e => {
     const text = e.target.value.trim();
     if (!text) return;
     
-    db.ref('rooms/' + state.room + '/chat').push({
-      author: state.playerName,
-      text: text,
-      timestamp: Date.now()
-    });
-    
+    addChatMessage(state.playerName, text);
+    state.connections.forEach(conn => conn.send({ type: 'CHAT', author: state.playerName, text }));
     e.target.value = '';
   }
 });
 
-function addChatMessage(author, text, scroll = true) {
+function addChatMessage(author, text) {
   const messages = $('chatMessages');
   const msg = document.createElement('div');
   msg.className = 'chat-message';
   msg.innerHTML = `<div class="author">${author}</div><div class="text">${text}</div>`;
   messages.appendChild(msg);
-  if (scroll) messages.scrollTop = messages.scrollHeight;
+  messages.scrollTop = messages.scrollHeight;
 }
 
-// ==========================================
-// GUESS PHASE
-// ==========================================
 function startGuessPhase() {
+  if (state.phase !== 'GUESS') return;
   showScreen('guess');
   
-  // Assign random target to guess
   const otherPlayers = state.players.filter(p => p.id !== state.playerId);
   const target = otherPlayers[Math.floor(Math.random() * otherPlayers.length)];
   state.myTargetId = target.id;
@@ -1228,25 +1178,24 @@ $('submitGuess').addEventListener('click', () => {
   const guess = $('guessInput').value.trim();
   if (!guess) return;
   
-  db.ref('rooms/' + state.room + '/guesses/' + state.playerId).set(guess);
+  state.guesses[state.playerId] = guess;
   
-  // Check if all guessed
-  const roomRef = db.ref('rooms/' + state.room);
-  roomRef.once('value').then(snapshot => {
-    const data = snapshot.val();
-    const playerCount = Object.keys(data.players).length;
-    const guessCount = Object.keys(data.guesses || {}).length;
-    
-    if (guessCount >= playerCount) {
-      db.ref('rooms/' + state.room + '/phase').set('REVEAL');
-    }
-  });
+  if (state.isHost) {
+    checkAllGuesses();
+  } else {
+    state.connections.forEach(conn => conn.send({ type: 'GUESS', playerId: state.playerId, guess }));
+  }
 });
 
-// ==========================================
-// REVEAL PHASE
-// ==========================================
+function checkAllGuesses() {
+  if (Object.keys(state.guesses).length >= state.players.length) {
+    state.phase = 'REVEAL';
+    broadcastState();
+  }
+}
+
 function startRevealPhase() {
+  if (state.phase !== 'REVEAL') return;
   showScreen('reveal');
   
   const container = $('reveal');
@@ -1310,9 +1259,6 @@ function downloadImage(dataUrl, filename) {
   link.click();
 }
 
-// ==========================================
-// INIT
-// ==========================================
 showScreen('lobby');
 </script>
 </body>

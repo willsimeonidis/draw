@@ -1087,13 +1087,25 @@
     </div>
 
     <div class="panel-section">
-      <h4>Color Wheel</h4>
-      <div class="color-wheel-container">
-        <canvas id="colorWheelCanvas" width="240" height="240"></canvas>
-      </div>
-      <div class="color-preview-large" id="colorPreview" style="background:#000000;"></div>
+  <h4>Color Picker</h4>
+  <div style="display:flex; gap:16px; align-items:center;">
+    <div class="color-wheel-container" style="flex:1;">
+      <canvas id="colorWheelCanvas" width="240" height="240"></canvas>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div style="font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px;">Light</div>
+      <canvas id="lightnessSlider" width="30" height="240" style="border-radius:15px; cursor:pointer; border:2px solid var(--surface);"></canvas>
+      <div style="font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px;">Dark</div>
     </div>
   </div>
+  <div style="display:flex; align-items:center; gap:12px; margin-top:12px;">
+    <div class="color-preview-large" id="colorPreview" style="background:#000000; margin:0;"></div>
+    <div style="flex:1;">
+      <div style="font-size:11px; color:var(--text-dim); margin-bottom:4px;">HEX</div>
+      <input type="text" id="hexInput" value="#000000" style="width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:8px 12px; border-radius:8px; font-family:monospace; font-size:14px; font-weight:600; text-transform:uppercase;"/>
+    </div>
+  </div>
+</div>
 
   <div class="canvas-area">
     <div class="top-bar">
@@ -1810,8 +1822,17 @@ function drawShape(context, x1, y1, x2, y2) {
 
 function pickColor(x, y) {
   const pixel = ctx.getImageData(x, y, 1, 1).data;
-  drawState.color = `rgb(${pixel[0]}, ${pixel[1]}, ${pixel[2]})`;
-  $('colorPreview').style.background = drawState.color;
+  const hex = rgbToHex(pixel[0], pixel[1], pixel[2]);
+  const hsl = rgbToHsl(pixel[0], pixel[1], pixel[2]);
+  
+  currentHue = hsl.h;
+  currentSaturation = hsl.s;
+  currentLightness = hsl.l;
+  
+  drawState.color = hex;
+  $('colorPreview').style.background = hex;
+  $('hexInput').value = hex.toUpperCase();
+  drawLightnessSlider();
   showNotification('Color picked!', 'success');
 }
 
@@ -1873,6 +1894,56 @@ function saveState() {
   drawState.redoStack = [];
 }
 
+// ===== COLOR STATE =====
+let currentHue = 0;
+let currentSaturation = 100;
+let currentLightness = 50;
+
+// ===== COLOR CONVERSIONS =====
+function hslToRgb(h, s, l) {
+  s /= 100;
+  l /= 100;
+  const k = n => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = n => {
+    const color = l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return Math.round(255 * color);
+  };
+  return { r: f(0), g: f(8), b: f(4) };
+}
+
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h, s, l = (max + min) / 2;
+
+  if (max === min) {
+    h = s = 0;
+  } else {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+      case g: h = ((b - r) / d + 2) / 6; break;
+      case b: h = ((r - g) / d + 4) / 6; break;
+    }
+  }
+  return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+}
+
+function rgbToHex(r, g, b) {
+  return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
+function updateColorFromHSL() {
+  const rgb = hslToRgb(currentHue, currentSaturation, currentLightness);
+  const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+  drawState.color = hex;
+  $('colorPreview').style.background = hex;
+  $('hexInput').value = hex.toUpperCase();
+  drawLightnessSlider();
+}
+
 // ===== COLOR WHEEL =====
 function initColorWheel() {
   const colorWheelCanvas = $('colorWheelCanvas');
@@ -1899,15 +1970,129 @@ function initColorWheel() {
     colorWheelCtx.fill();
   }
   
+  // Click on wheel
   colorWheelCanvas.addEventListener('click', e => {
     const rect = colorWheelCanvas.getBoundingClientRect();
     const x = (e.clientX - rect.left) * (colorWheelCanvas.width / rect.width);
     const y = (e.clientY - rect.top) * (colorWheelCanvas.height / rect.height);
     
     const pixel = colorWheelCtx.getImageData(x, y, 1, 1).data;
-    drawState.color = rgbToHex(pixel[0], pixel[1], pixel[2]);
-    $('colorPreview').style.background = drawState.color;
+    if (pixel[3] === 0) return; // clicked outside wheel
+    
+    const hsl = rgbToHsl(pixel[0], pixel[1], pixel[2]);
+    currentHue = hsl.h;
+    currentSaturation = hsl.s;
+    // Keep current lightness from slider
+    updateColorFromHSL();
   });
+  
+  // Drag on wheel for smooth picking
+  let wheelDragging = false;
+  colorWheelCanvas.addEventListener('mousedown', () => wheelDragging = true);
+  document.addEventListener('mouseup', () => wheelDragging = false);
+  colorWheelCanvas.addEventListener('mousemove', e => {
+    if (!wheelDragging) return;
+    const rect = colorWheelCanvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (colorWheelCanvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (colorWheelCanvas.height / rect.height);
+    const pixel = colorWheelCtx.getImageData(x, y, 1, 1).data;
+    if (pixel[3] === 0) return;
+    const hsl = rgbToHsl(pixel[0], pixel[1], pixel[2]);
+    currentHue = hsl.h;
+    currentSaturation = hsl.s;
+    updateColorFromHSL();
+  });
+  
+  // Initialize lightness slider
+  initLightnessSlider();
+  updateColorFromHSL();
+}
+
+// ===== LIGHTNESS SLIDER =====
+function initLightnessSlider() {
+  const slider = $('lightnessSlider');
+  const ctx = slider.getContext('2d');
+  
+  drawLightnessSlider();
+  
+  // Click handler
+  slider.addEventListener('click', e => {
+    const rect = slider.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    const ratio = y / rect.height;
+    currentLightness = Math.round(100 - (ratio * 100)); // top = light, bottom = dark
+    currentLightness = Math.max(0, Math.min(100, currentLightness));
+    updateColorFromHSL();
+  });
+  
+  // Drag handler
+  let sliderDragging = false;
+  slider.addEventListener('mousedown', () => sliderDragging = true);
+  document.addEventListener('mouseup', () => sliderDragging = false);
+  slider.addEventListener('mousemove', e => {
+    if (!sliderDragging) return;
+    const rect = slider.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    const ratio = y / rect.height;
+    currentLightness = Math.round(100 - (ratio * 100));
+    currentLightness = Math.max(0, Math.min(100, currentLightness));
+    updateColorFromHSL();
+  });
+}
+
+function drawLightnessSlider() {
+  const slider = $('lightnessSlider');
+  const ctx = slider.getContext('2d');
+  
+  // Create gradient from light to dark using current hue
+  const gradient = ctx.createLinearGradient(0, 0, 0, slider.height);
+  gradient.addColorStop(0, `hsl(${currentHue}, ${currentSaturation}%, 100%)`);
+  gradient.addColorStop(0.5, `hsl(${currentHue}, ${currentSaturation}%, 50%)`);
+  gradient.addColorStop(1, `hsl(${currentHue}, ${currentSaturation}%, 0%)`);
+  
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, slider.width, slider.height);
+  
+  // Draw indicator line at current lightness
+  const indicatorY = ((100 - currentLightness) / 100) * slider.height;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, indicatorY);
+  ctx.lineTo(slider.width, indicatorY);
+  ctx.stroke();
+  
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, indicatorY);
+  ctx.lineTo(slider.width, indicatorY);
+  ctx.stroke();
+}
+
+// ===== HEX INPUT =====
+$('hexInput').addEventListener('input', e => {
+  let value = e.target.value.trim();
+  if (!value.startsWith('#')) value = '#' + value;
+  if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+    const rgb = hexToRgb(value);
+    const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+    currentHue = hsl.h;
+    currentSaturation = hsl.s;
+    currentLightness = hsl.l;
+    drawState.color = value;
+    $('colorPreview').style.background = value;
+    drawLightnessSlider();
+  }
+});
+
+function hexToRgb(hex) {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return result ? {
+    r: parseInt(result[1], 16),
+    g: parseInt(result[2], 16),
+    b: parseInt(result[3], 16)
+  } : { r: 0, g: 0, b: 0 };
 }
 
 // ===== BRUSH CURSOR =====

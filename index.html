@@ -6,47 +6,33 @@
 <title>ArtChain | Professional Collaborative Drawing</title>
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
-  /* ==========================================================================
-     1. DESIGN TOKENS & RESET
-     ========================================================================== */
   :root {
     --color-bg: #0f172a;
     --color-surface: #1e293b;
     --color-surface-elevated: #334155;
     --color-border: #475569;
     --color-border-focus: #6366f1;
-    
     --color-primary: #6366f1;
     --color-primary-hover: #4f46e5;
     --color-primary-light: rgba(99, 102, 241, 0.15);
-    
     --color-success: #10b981;
     --color-warning: #f59e0b;
     --color-danger: #ef4444;
-    
     --color-text: #f8fafc;
     --color-text-muted: #94a3b8;
     --color-text-dim: #64748b;
-    
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.3);
-    
     --radius-sm: 6px;
     --radius-md: 10px;
     --radius-lg: 16px;
-    
     --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
     --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  *, *::before, *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   html, body {
     height: 100%;
@@ -58,28 +44,9 @@
     font-size: 16px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
 
-  /* ==========================================================================
-     2. UTILITY CLASSES & ANIMATIONS
-     ========================================================================== */
   .hidden { display: none !important; }
-  .flex { display: flex; }
-  .flex-col { flex-direction: column; }
-  .items-center { align-items: center; }
-  .justify-between { justify-content: space-between; }
-  .justify-center { justify-content: center; }
-  .gap-2 { gap: 0.5rem; }
-  .gap-4 { gap: 1rem; }
-  .w-full { width: 100%; }
-  .text-center { text-align: center; }
-  .text-muted { color: var(--color-text-muted); }
-  .text-sm { font-size: 0.875rem; }
-  .font-semibold { font-weight: 600; }
-  .font-bold { font-weight: 700; }
-  .uppercase { text-transform: uppercase; }
-  .tracking-wide { letter-spacing: 0.05em; }
 
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(12px); }
@@ -97,12 +64,6 @@
     100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
   }
 
-  .animate-fade-in { animation: fadeIn 0.4s var(--transition-base) forwards; }
-  .animate-slide-left { animation: slideInLeft 0.4s var(--transition-base) forwards; }
-
-  /* ==========================================================================
-     3. LAYOUT & CONTAINERS
-     ========================================================================== */
   .app-container {
     width: 100%;
     height: 100%;
@@ -127,9 +88,6 @@
     overflow: hidden;
   }
 
-  /* ==========================================================================
-     4. TYPOGRAPHY & HEADINGS
-     ========================================================================== */
   .brand-title {
     font-size: 3.5rem;
     font-weight: 800;
@@ -163,9 +121,6 @@
     text-align: center;
   }
 
-  /* ==========================================================================
-     5. COMPONENTS: BUTTONS
-     ========================================================================== */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -194,10 +149,6 @@
     background-color: var(--color-primary-hover);
     transform: translateY(-1px);
     box-shadow: var(--shadow-lg), 0 0 20px rgba(99, 102, 241, 0.3);
-  }
-
-  .btn-primary:active {
-    transform: translateY(0);
   }
 
   .btn-secondary {
@@ -257,12 +208,7 @@
     font-size: 0.9rem;
   }
 
-  /* ==========================================================================
-     6. COMPONENTS: FORMS & INPUTS
-     ========================================================================== */
-  .form-group {
-    margin-bottom: 1.5rem;
-  }
+  .form-group { margin-bottom: 1.5rem; }
 
   .form-label {
     display: block;
@@ -292,30 +238,12 @@
     box-shadow: 0 0 0 3px var(--color-primary-light);
   }
 
-  .form-textarea {
-    resize: none;
-    min-height: 120px;
-    line-height: 1.6;
-  }
+  .form-textarea { resize: none; min-height: 120px; line-height: 1.6; }
 
-  .input-with-action {
-    display: flex;
-    gap: 0.5rem;
-  }
+  .input-with-action { display: flex; gap: 0.5rem; }
+  .input-with-action .form-input { flex: 1; }
 
-  .input-with-action .form-input {
-    flex: 1;
-  }
-
-  /* ==========================================================================
-     7. COMPONENTS: SLIDERS
-     ========================================================================== */
-  .slider-container {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-top: 0.5rem;
-  }
+  .slider-container { display: flex; align-items: center; gap: 1rem; margin-top: 0.5rem; }
 
   .slider-track {
     flex: 1;
@@ -337,11 +265,6 @@
     cursor: pointer;
     border: 2px solid var(--color-bg);
     box-shadow: var(--shadow-sm);
-    transition: transform var(--transition-fast);
-  }
-
-  .slider-track::-webkit-slider-thumb:hover {
-    transform: scale(1.1);
   }
 
   .slider-value {
@@ -353,9 +276,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* ==========================================================================
-     8. GAME UI: SIDEBAR & CANVAS
-     ========================================================================== */
   .game-sidebar {
     width: 300px;
     background-color: var(--color-surface);
@@ -384,11 +304,7 @@
     margin-bottom: 0.75rem;
   }
 
-  .tool-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.5rem;
-  }
+  .tool-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
 
   .tool-btn {
     display: flex;
@@ -407,10 +323,7 @@
     font-weight: 600;
   }
 
-  .tool-btn:hover {
-    background-color: var(--color-surface-elevated);
-    color: var(--color-text);
-  }
+  .tool-btn:hover { background-color: var(--color-surface-elevated); color: var(--color-text); }
 
   .tool-btn.active {
     background-color: var(--color-primary-light);
@@ -418,21 +331,11 @@
     color: var(--color-primary);
   }
 
-  .tool-icon {
-    font-size: 1.25rem;
-  }
+  .tool-icon { font-size: 1.25rem; }
 
-  .color-picker-wrapper {
-    display: flex;
-    gap: 1rem;
-    align-items: flex-start;
-  }
+  .color-picker-wrapper { display: flex; gap: 1rem; align-items: flex-start; }
 
-  .wheel-container {
-    flex: 1;
-    aspect-ratio: 1;
-    position: relative;
-  }
+  .wheel-container { flex: 1; aspect-ratio: 1; position: relative; }
 
   #colorWheelCanvas {
     width: 100%;
@@ -453,11 +356,7 @@
     overflow: hidden;
   }
 
-  #lightnessCanvas {
-    width: 100%;
-    height: 100%;
-    border-radius: 10px;
-  }
+  #lightnessCanvas { width: 100%; height: 100%; border-radius: 10px; }
 
   .color-preview-box {
     width: 100%;
@@ -466,21 +365,10 @@
     border: 1px solid var(--color-border);
     margin-top: 0.75rem;
     background-color: #000000;
-    transition: background-color var(--transition-fast);
   }
 
-  .hex-input-group {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-  }
-
-  .hex-input-group span {
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
-    font-weight: 600;
-  }
+  .hex-input-group { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+  .hex-input-group span { font-size: 0.875rem; color: var(--color-text-muted); font-weight: 600; }
 
   .hex-input-group input {
     flex: 1;
@@ -495,17 +383,9 @@
     outline: none;
   }
 
-  .hex-input-group input:focus {
-    border-color: var(--color-primary);
-  }
+  .hex-input-group input:focus { border-color: var(--color-primary); }
 
-  .game-main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    background-color: #ffffff;
-    position: relative;
-  }
+  .game-main { flex: 1; display: flex; flex-direction: column; background-color: #ffffff; position: relative; }
 
   .game-header {
     height: 70px;
@@ -522,16 +402,10 @@
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     color: var(--color-text);
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
   }
 
   .timer-display.warning { color: var(--color-warning); }
-  .timer-display.danger { 
-    color: var(--color-danger); 
-    animation: pulse-ring 1.5s infinite; 
-  }
+  .timer-display.danger { color: var(--color-danger); animation: pulse-ring 1.5s infinite; }
 
   .prompt-display-bar {
     background-color: var(--color-primary-light);
@@ -550,16 +424,8 @@
     letter-spacing: 0.05em;
   }
 
-  .prompt-text {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--color-text);
-  }
-
-  .prompt-author {
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-  }
+  .prompt-text { font-size: 1.1rem; font-weight: 600; color: var(--color-text); }
+  .prompt-author { font-size: 0.85rem; color: var(--color-text-muted); }
 
   .canvas-wrapper {
     flex: 1;
@@ -573,12 +439,7 @@
     cursor: crosshair;
   }
 
-  #drawCanvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-  }
+  #drawCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
   .brush-cursor {
     position: fixed;
@@ -589,7 +450,6 @@
     display: none;
     background-color: rgba(255, 255, 255, 0.2);
     transform: translate(-50%, -50%);
-    transition: width 0.1s, height 0.1s;
   }
 
   .pause-overlay {
@@ -605,15 +465,8 @@
     color: white;
   }
 
-  .pause-overlay h2 {
-    font-size: 3rem;
-    font-weight: 800;
-    margin-bottom: 1rem;
-  }
+  .pause-overlay h2 { font-size: 3rem; font-weight: 800; margin-bottom: 1rem; }
 
-  /* ==========================================================================
-     9. COMPONENTS: NOTIFICATIONS & MODALS
-     ========================================================================== */
   .notification-container {
     position: fixed;
     top: 1.5rem;
@@ -630,9 +483,6 @@
     border-radius: var(--radius-md);
     padding: 1rem 1.5rem;
     box-shadow: var(--shadow-lg);
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
     min-width: 300px;
     animation: slideInLeft 0.3s var(--transition-base);
   }
@@ -641,15 +491,6 @@
   .notification.error { border-left-color: var(--color-danger); }
   .notification.warning { border-left-color: var(--color-warning); }
 
-  .notification-text {
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: var(--color-text);
-  }
-
-  /* ==========================================================================
-     10. REVEAL SCREEN
-     ========================================================================== */
   .reveal-container {
     width: 100%;
     max-width: 1000px;
@@ -673,7 +514,6 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    animation: fadeIn 0.5s var(--transition-base);
   }
 
   .reveal-image-wrapper {
@@ -684,40 +524,21 @@
     align-items: center;
     justify-content: center;
     border-bottom: 1px solid var(--color-border);
-    position: relative;
   }
 
-  .reveal-image {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-  }
+  .reveal-image { max-width: 100%; max-height: 100%; object-fit: contain; }
 
-  .reveal-info {
-    padding: 1.5rem;
-  }
+  .reveal-info { padding: 1.5rem; }
 
-  .reveal-prompt {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--color-text);
-    margin-bottom: 0.5rem;
-    line-height: 1.4;
-  }
+  .reveal-prompt { font-size: 1.1rem; font-weight: 600; color: var(--color-text); margin-bottom: 0.5rem; }
 
-  .reveal-meta {
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-    margin-bottom: 1rem;
-  }
+  .reveal-meta { font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 1rem; }
 
-  /* ==========================================================================
-     11. RESPONSIVE DESIGN
-     ========================================================================== */
+  .text-center { text-align: center; }
+  .w-full { width: 100%; }
+
   @media (max-width: 1024px) {
-    .game-layout {
-      flex-direction: column;
-    }
+    .game-layout { flex-direction: column; }
     .game-sidebar {
       width: 100%;
       height: auto;
@@ -729,52 +550,36 @@
       padding: 1rem;
       gap: 1rem;
     }
-    .sidebar-section {
-      flex: 1;
-      min-width: 200px;
-    }
-    .canvas-wrapper {
-      margin: 1rem;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .brand-title { font-size: 2.5rem; }
-    .reveal-grid { grid-template-columns: 1fr; }
-    .game-header { padding: 0 1rem; }
-    .timer-display { font-size: 1.5rem; }
+    .sidebar-section { flex: 1; min-width: 200px; }
   }
 </style>
 </head>
 <body>
 
-<!-- NOTIFICATION CONTAINER -->
 <div class="notification-container" id="notificationContainer"></div>
 
-<!-- LOBBY VIEW -->
 <div class="app-container" id="view-lobby">
   <div class="view-container text-center">
     <h1 class="brand-title">ArtChain</h1>
     <p class="brand-subtitle">Professional collaborative drawing and deduction</p>
     
-    <div class="lobby-action-card" onclick="app.navigate('view-solo-setup')">
+    <div class="lobby-action-card" data-navigate="view-solo-setup">
       <h3>🎨 Single Player Practice</h3>
       <p>Hone your skills with custom prompts and no time pressure on setup.</p>
     </div>
     
-    <div class="lobby-action-card" onclick="app.navigate('view-create')">
+    <div class="lobby-action-card" data-navigate="view-create">
       <h3>🎮 Host a Session</h3>
       <p>Create a private room and share the code with your team.</p>
     </div>
     
-    <div class="lobby-action-card" onclick="app.navigate('view-join')">
+    <div class="lobby-action-card" data-navigate="view-join">
       <h3>🚪 Join a Session</h3>
       <p>Enter a room code to collaborate with the host.</p>
     </div>
-   </div>
+  </div>
 </div>
 
-<!-- SOLO SETUP VIEW -->
 <div class="app-container hidden" id="view-solo-setup">
   <div class="view-container">
     <h2 class="section-title text-center">Single Player Setup</h2>
@@ -788,12 +593,11 @@
       </div>
     </div>
     
-    <button class="btn btn-primary" onclick="app.startSolo()">Begin Practice</button>
-    <button class="btn btn-ghost" style="margin-top: 0.5rem;" onclick="app.navigate('view-lobby')">Return to Lobby</button>
+    <button class="btn btn-primary" data-action="startSolo">Begin Practice</button>
+    <button class="btn btn-ghost" style="margin-top: 0.5rem;" data-navigate="view-lobby">Return to Lobby</button>
   </div>
 </div>
 
-<!-- CREATE ROOM VIEW -->
 <div class="app-container hidden" id="view-create">
   <div class="view-container">
     <h2 class="section-title text-center">Host a Session</h2>
@@ -808,7 +612,7 @@
       <label class="form-label">Room Code</label>
       <div class="input-with-action">
         <input type="text" class="form-input" id="createCode" placeholder="e.g., ALPHA-99" maxlength="20" style="text-transform: uppercase;">
-        <button class="btn btn-secondary btn-sm" onclick="app.generateCode()">Generate</button>
+        <button class="btn btn-secondary btn-sm" data-action="generateCode">Generate</button>
       </div>
     </div>
     
@@ -820,12 +624,11 @@
       </div>
     </div>
     
-    <button class="btn btn-primary" onclick="app.createRoom()">Create Room</button>
-    <button class="btn btn-ghost" style="margin-top: 0.5rem;" onclick="app.navigate('view-lobby')">Return to Lobby</button>
+    <button class="btn btn-primary" data-action="createRoom">Create Room</button>
+    <button class="btn btn-ghost" style="margin-top: 0.5rem;" data-navigate="view-lobby">Return to Lobby</button>
   </div>
 </div>
 
-<!-- JOIN ROOM VIEW -->
 <div class="app-container hidden" id="view-join">
   <div class="view-container">
     <h2 class="section-title text-center">Join Session</h2>
@@ -841,34 +644,30 @@
       <input type="text" class="form-input" id="joinCode" placeholder="Enter the host's code" maxlength="20" style="text-transform: uppercase;">
     </div>
     
-    <button class="btn btn-primary" onclick="app.joinRoom()">Connect to Room</button>
-    <button class="btn btn-ghost" style="margin-top: 0.5rem;" onclick="app.navigate('view-lobby')">Return to Lobby</button>
+    <button class="btn btn-primary" data-action="joinRoom">Connect to Room</button>
+    <button class="btn btn-ghost" style="margin-top: 0.5rem;" data-navigate="view-lobby">Return to Lobby</button>
   </div>
 </div>
 
-<!-- WAITING ROOM VIEW -->
 <div class="app-container hidden" id="view-waiting">
   <div class="view-container text-center">
-    <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2rem; animation: pulse-ring 2s infinite;">
+    <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2rem;">
       <div class="form-label" style="margin-bottom: 0.5rem;">SESSION CODE</div>
       <div style="font-size: 3rem; font-weight: 800; color: var(--color-primary); letter-spacing: 0.1em;" id="waitingRoomCode">----</div>
     </div>
     
     <h3 class="section-title" style="margin-bottom: 1rem;">Connected Players (<span id="playerCount">1</span>)</h3>
-    <div id="playerList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; text-align: left;">
-      <!-- Players injected here -->
-    </div>
+    <div id="playerList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; text-align: left;"></div>
     
-    <button class="btn btn-primary hidden" id="startSessionBtn" onclick="app.startMultiplayerGame()">Launch Session</button>
-    <button class="btn btn-secondary" style="margin-top: 0.5rem;" onclick="app.leaveRoom()">Abort Session</button>
+    <button class="btn btn-primary hidden" id="startSessionBtn" data-action="startMultiplayerGame">Launch Session</button>
+    <button class="btn btn-secondary" style="margin-top: 0.5rem;" data-action="leaveRoom">Abort Session</button>
   </div>
 </div>
 
-<!-- PROMPT VIEW -->
 <div class="app-container hidden" id="view-prompt">
   <div class="view-container">
     <div class="text-center" style="margin-bottom: 2rem;">
-      <div class="timer-display justify-center" id="promptTimer" style="font-size: 4rem; margin-bottom: 1rem;">30</div>
+      <div class="timer-display text-center" id="promptTimer" style="font-size: 4rem; margin-bottom: 1rem; justify-content: center;">30</div>
       <h2 class="section-title">Define the Prompt</h2>
       <p class="section-desc">Describe what should be drawn. This will be passed to the next player.</p>
     </div>
@@ -876,38 +675,37 @@
     <div class="form-group">
       <textarea class="form-textarea" id="promptInput" maxlength="250" placeholder="e.g., A cyberpunk cat eating ramen in Neo-Tokyo..."></textarea>
       <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
-        <button class="btn btn-ghost btn-sm" onclick="app.autoGeneratePrompt()" style="width: auto; padding-left: 0;">🎲 Auto-Generate</button>
-        <span class="text-sm text-muted"><span id="charCount">0</span>/250</span>
+        <button class="btn btn-ghost btn-sm" data-action="autoGeneratePrompt" style="width: auto; padding-left: 0;">🎲 Auto-Generate</button>
+        <span style="font-size: 0.875rem; color: var(--color-text-muted);"><span id="charCount">0</span>/250</span>
       </div>
     </div>
     
-    <button class="btn btn-primary" onclick="app.submitPrompt()">Lock In Prompt</button>
+    <button class="btn btn-primary" data-action="submitPrompt">Lock In Prompt</button>
   </div>
 </div>
 
-<!-- GAME VIEW -->
 <div class="game-layout hidden" id="view-game">
   <aside class="game-sidebar">
     <div class="sidebar-section">
       <div class="sidebar-title">Instrument</div>
       <div class="tool-grid">
-        <button class="tool-btn active" data-tool="brush" onclick="app.setTool('brush')">
+        <button class="tool-btn active" data-tool="brush">
           <span class="tool-icon">🖌️</span>
           <span>Brush</span>
         </button>
-        <button class="tool-btn" data-tool="eraser" onclick="app.setTool('eraser')">
+        <button class="tool-btn" data-tool="eraser">
           <span class="tool-icon">🧽</span>
           <span>Eraser</span>
         </button>
-        <button class="tool-btn" data-tool="fill" onclick="app.setTool('fill')">
+        <button class="tool-btn" data-tool="fill">
           <span class="tool-icon">🪣</span>
           <span>Fill</span>
         </button>
-        <button class="tool-btn" data-tool="shape" onclick="app.setTool('shape')">
+        <button class="tool-btn" data-tool="shape">
           <span class="tool-icon">⬜</span>
           <span>Shape</span>
         </button>
-        <button class="tool-btn" data-tool="picker" onclick="app.setTool('picker')">
+        <button class="tool-btn" data-tool="picker">
           <span class="tool-icon">💧</span>
           <span>Pick</span>
         </button>
@@ -918,15 +716,15 @@
       <div class="sidebar-title">Properties</div>
       <div style="margin-bottom: 1rem;">
         <div class="form-label" style="font-size: 0.7rem; margin-bottom: 0.25rem;">Brush Size: <span id="brushSizeVal">5</span>px</div>
-        <input type="range" class="slider-track" id="brushSize" min="1" max="50" value="5" oninput="app.updateBrushSize(this.value)">
+        <input type="range" class="slider-track" id="brushSize" min="1" max="50" value="5">
       </div>
       <div style="margin-bottom: 1rem;">
         <div class="form-label" style="font-size: 0.7rem; margin-bottom: 0.25rem;">Opacity: <span id="opacityVal">100</span>%</div>
-        <input type="range" class="slider-track" id="opacity" min="10" max="100" value="100" oninput="app.updateOpacity(this.value)">
+        <input type="range" class="slider-track" id="opacity" min="10" max="100" value="100">
       </div>
       <div>
         <div class="form-label" style="font-size: 0.7rem; margin-bottom: 0.25rem;">Eraser Size: <span id="eraserSizeVal">10</span>px</div>
-        <input type="range" class="slider-track" id="eraserSize" min="5" max="100" value="10" oninput="app.updateEraserSize(this.value)">
+        <input type="range" class="slider-track" id="eraserSize" min="5" max="100" value="10">
       </div>
     </div>
 
@@ -943,11 +741,11 @@
     <div class="sidebar-section">
       <div class="sidebar-title">Actions</div>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
-        <button class="btn btn-secondary btn-sm" onclick="app.undo()">↶ Undo</button>
-        <button class="btn btn-secondary btn-sm" onclick="app.redo()">↷ Redo</button>
+        <button class="btn btn-secondary btn-sm" data-action="undo">↶ Undo</button>
+        <button class="btn btn-secondary btn-sm" data-action="redo">↷ Redo</button>
       </div>
-      <button class="btn btn-secondary btn-sm w-full" onclick="app.clearCanvas()" style="margin-bottom: 0.5rem;">🗑️ Clear Canvas</button>
-      <button class="btn btn-secondary btn-sm w-full hidden" id="pauseBtn" onclick="app.togglePause()">⏸️ Pause Timer</button>
+      <button class="btn btn-secondary btn-sm w-full" data-action="clearCanvas" style="margin-bottom: 0.5rem;">🗑️ Clear Canvas</button>
+      <button class="btn btn-secondary btn-sm w-full hidden" id="pauseBtn" data-action="togglePause">⏸️ Pause Timer</button>
     </div>
 
     <div class="sidebar-section">
@@ -963,7 +761,7 @@
       <div class="color-preview-box" id="colorPreview"></div>
       <div class="hex-input-group">
         <span>#</span>
-        <input type="text" id="hexInput" maxlength="6" value="000000" oninput="app.handleHexInput(this.value)">
+        <input type="text" id="hexInput" maxlength="6" value="000000">
       </div>
     </div>
   </aside>
@@ -974,7 +772,7 @@
         <div class="form-label" style="margin-bottom: 0;">REMAINING TIME</div>
         <div class="timer-display" id="gameTimer">0:00</div>
       </div>
-      <button class="btn btn-primary btn-sm" style="width: auto; padding: 0.75rem 1.5rem;" onclick="app.finishDrawing()">✓ Submit Drawing</button>
+      <button class="btn btn-primary btn-sm" style="width: auto; padding: 0.75rem 1.5rem;" data-action="finishDrawing">✓ Submit Drawing</button>
     </header>
 
     <div class="prompt-display-bar">
@@ -987,48 +785,32 @@
       <canvas id="drawCanvas"></canvas>
       <div class="pause-overlay hidden" id="pauseOverlay">
         <h2>SESSION PAUSED</h2>
-        <button class="btn btn-primary" style="width: auto;" onclick="app.togglePause()">Resume Session</button>
+        <button class="btn btn-primary" style="width: auto;" data-action="togglePause">Resume Session</button>
       </div>
     </div>
   </main>
 </div>
 
-<!-- REVEAL VIEW -->
 <div class="reveal-container hidden" id="view-reveal">
   <div class="text-center" style="margin-bottom: 3rem;">
     <h1 class="brand-title" style="font-size: 3rem;">Session Concluded</h1>
     <p class="brand-subtitle">Review the collaborative evolution of each prompt.</p>
-    <button class="btn btn-primary" style="width: auto; margin: 0 auto;" onclick="app.returnToLobby()">Return to Lobby</button>
+    <button class="btn btn-primary" style="width: auto; margin: 0 auto;" data-action="returnToLobby">Return to Lobby</button>
   </div>
   
-  <div class="reveal-grid" id="revealGrid">
-    <!-- Reveal cards injected here -->
-  </div>
+  <div class="reveal-grid" id="revealGrid"></div>
 </div>
 
-<!-- BRUSH CURSOR OVERLAY -->
 <div class="brush-cursor" id="brushCursor"></div>
 
 <script>
-/**
- * ArtChain - Professional Collaborative Drawing Application
- * 
- * Architecture:
- * 1. AppState: Centralized reactive state management.
- * 2. NetworkManager: PeerJS wrapper for host-client topology.
- * 3. CanvasEngine: High-DPI rendering, history stack, and tool logic.
- * 4. ColorEngine: HSL/RGB/HEX conversion and wheel rendering.
- * 5. UIManager: DOM manipulation, view routing, and notifications.
- */
+'use strict';
 
-// ==========================================================================
-// 1. CONFIGURATION & CONSTANTS
-// ==========================================================================
 const CONFIG = {
   MAX_UNDO_HISTORY: 40,
   PROMPT_TIME_LIMIT: 30,
   DEFAULT_DRAWING_TIME: 60,
-  IMAGE_COMPRESSION_QUALITY: 0.4, // Critical for WebRTC data channel limits
+  IMAGE_COMPRESSION_QUALITY: 0.4,
   AUTO_PROMPTS: [
     "A cyberpunk cat eating ramen in a neon-lit alley",
     "A steampunk airship docked at a floating castle",
@@ -1053,81 +835,57 @@ const CONFIG = {
   ]
 };
 
-// ==========================================================================
-// 2. STATE MANAGEMENT
-// ==========================================================================
 const state = {
-  mode: 'lobby', // 'solo' | 'multi'
+  mode: 'lobby',
   view: 'view-lobby',
   playerId: 'player_' + Math.random().toString(36).substr(2, 9),
   playerName: 'Anonymous',
   isHost: false,
   roomCode: '',
   drawingTime: CONFIG.DEFAULT_DRAWING_TIME,
-  
-  // Multiplayer specific
   players: [],
   prompts: {},
   drawings: {},
   currentRound: 1,
   myTargetId: null,
-  
-  // Timer specific
   timeLeft: 0,
   timerInterval: null,
   isPaused: false,
   startTime: null,
-  
-  // Prompt specific
   currentPrompt: '',
   promptAuthor: '',
   promptTimeLeft: CONFIG.PROMPT_TIME_LIMIT,
   promptInterval: null
 };
 
-// ==========================================================================
-// 3. CANVAS ENGINE
-// ==========================================================================
 class CanvasEngine {
   constructor() {
     this.canvas = document.getElementById('drawCanvas');
     this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
     this.wrapper = document.getElementById('canvasWrapper');
-    
     this.isDrawing = false;
     this.lastX = 0;
     this.lastY = 0;
     this.shapeStart = null;
-    
     this.history = [];
     this.historyStep = -1;
-    
     this.initEvents();
     this.resize();
-    this.saveState(); // Initial blank state
+    this.saveState();
   }
 
   resize() {
     const rect = this.wrapper.getBoundingClientRect();
-    // Save current content
     let tempImg = null;
     if (this.canvas.width > 0 && this.canvas.height > 0) {
       tempImg = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
     }
-
-    // Set actual size in memory (scaled for high DPI)
     const dpr = window.devicePixelRatio || 1;
     this.canvas.width = rect.width * dpr;
     this.canvas.height = rect.height * dpr;
-    
-    // Scale context to match
     this.ctx.scale(dpr, dpr);
-    
-    // Visual size
-    this.canvas.style.width = `${rect.width}px`;
-    this.canvas.style.height = `${rect.height}px`;
-
-    // Restore content or fill white
+    this.canvas.style.width = rect.width + 'px';
+    this.canvas.style.height = rect.height + 'px';
     if (tempImg) {
       this.ctx.putImageData(tempImg, 0, 0);
     } else {
@@ -1138,22 +896,18 @@ class CanvasEngine {
 
   initEvents() {
     window.addEventListener('resize', () => this.resize());
-    
     this.canvas.addEventListener('mousedown', (e) => this.startDraw(e));
     this.canvas.addEventListener('mousemove', (e) => this.draw(e));
     this.canvas.addEventListener('mouseup', () => this.endDraw());
     this.canvas.addEventListener('mouseout', () => this.endDraw());
-    
     this.canvas.addEventListener('touchstart', (e) => {
       e.preventDefault();
       this.startDraw(e.touches[0]);
     }, { passive: false });
-    
     this.canvas.addEventListener('touchmove', (e) => {
       e.preventDefault();
       this.draw(e.touches[0]);
     }, { passive: false });
-    
     this.canvas.addEventListener('touchend', () => this.endDraw());
   }
 
@@ -1171,23 +925,19 @@ class CanvasEngine {
   startDraw(e) {
     const coords = this.getCoords(e);
     const tool = app.currentTool;
-    
     if (tool === 'picker') {
       app.pickColor(coords.cssX, coords.cssY);
       return;
     }
-    
     if (tool === 'fill') {
       this.floodFill(Math.floor(coords.cssX), Math.floor(coords.cssY), app.currentColor);
       this.saveState();
       return;
     }
-    
     if (tool === 'shape') {
       this.shapeStart = coords;
       return;
     }
-    
     this.isDrawing = true;
     this.lastX = coords.x;
     this.lastY = coords.y;
@@ -1195,23 +945,17 @@ class CanvasEngine {
 
   draw(e) {
     if (!this.isDrawing && !this.shapeStart) return;
-    
     const coords = this.getCoords(e);
     const tool = app.currentTool;
-    
     if (this.shapeStart) {
-      // Preview shape
       this.restoreState(this.history[this.historyStep]);
       this.drawShape(this.ctx, this.shapeStart.cssX, this.shapeStart.cssY, coords.cssX, coords.cssY, true);
       return;
     }
-    
     if (!this.isDrawing) return;
-    
     this.ctx.globalAlpha = app.opacity / 100;
     this.ctx.lineCap = 'round';
     this.ctx.lineJoin = 'round';
-    
     if (tool === 'eraser') {
       this.ctx.globalCompositeOperation = 'destination-out';
       this.ctx.lineWidth = app.eraserSize * (window.devicePixelRatio || 1);
@@ -1220,32 +964,23 @@ class CanvasEngine {
       this.ctx.strokeStyle = app.currentColor;
       this.ctx.lineWidth = app.brushSize * (window.devicePixelRatio || 1);
     }
-    
     this.ctx.beginPath();
     this.ctx.moveTo(this.lastX, this.lastY);
     this.ctx.lineTo(coords.x, coords.y);
     this.ctx.stroke();
-    
     this.ctx.globalAlpha = 1.0;
     this.ctx.globalCompositeOperation = 'source-over';
-    
     this.lastX = coords.x;
     this.lastY = coords.y;
   }
 
   endDraw() {
     if (this.shapeStart) {
-      // Finalize shape (needs to be drawn with CSS coords scaled to DPR internally if we want, 
-      // but our drawShape uses css coords and scales context, so it's consistent)
-      // Actually, to keep it simple, let's just redraw it on the current context
-      // Wait, the preview already drew it on a temp canvas or we need to handle it properly.
-      // Let's refine shape drawing:
       this.isDrawing = false;
       this.shapeStart = null;
       this.saveState();
       return;
     }
-    
     if (this.isDrawing) {
       this.isDrawing = false;
       this.saveState();
@@ -1259,7 +994,6 @@ class CanvasEngine {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    
     const type = document.getElementById('shapeType').value;
     if (type === 'rect') {
       ctx.rect(x1, y1, x2 - x1, y2 - y1);
@@ -1275,17 +1009,14 @@ class CanvasEngine {
       ctx.lineTo(x1, y2);
       ctx.closePath();
     }
-    
     ctx.stroke();
     ctx.globalAlpha = 1.0;
   }
 
   saveState() {
-    // Remove redo history
     if (this.historyStep < this.history.length - 1) {
       this.history = this.history.slice(0, this.historyStep + 1);
     }
-    
     this.history.push(this.canvas.toDataURL('image/png'));
     if (this.history.length > CONFIG.MAX_UNDO_HISTORY) {
       this.history.shift();
@@ -1342,72 +1073,54 @@ class CanvasEngine {
     const rect = this.wrapper.getBoundingClientRect();
     const width = rect.width;
     const height = rect.height;
-    
-    // We must read from the unscaled context for flood fill to match CSS coordinates
-    // Create a temporary canvas to get unscaled image data
     const tempCanvas = document.createElement('canvas');
     tempCanvas.width = width;
     tempCanvas.height = height;
     const tempCtx = tempCanvas.getContext('2d');
     tempCtx.drawImage(this.canvas, 0, 0, width, height);
-    
     const imageData = tempCtx.getImageData(0, 0, width, height);
     const data = imageData.data;
-    
     const startIdx = (startY * width + startX) * 4;
     const startR = data[startIdx];
     const startG = data[startIdx + 1];
     const startB = data[startIdx + 2];
     const startA = data[startIdx + 3];
-    
     const hex = fillColor.replace('#', '');
     const fillR = parseInt(hex.substring(0, 2), 16);
     const fillG = parseInt(hex.substring(2, 4), 16);
     const fillB = parseInt(hex.substring(4, 6), 16);
-    
     if (startR === fillR && startG === fillG && startB === fillB && startA === 255) return;
-    
     const stack = [[startX, startY]];
     const visited = new Uint8Array(width * height);
-    
     while (stack.length > 0) {
       const [x, y] = stack.pop();
       const idx = (y * width + x) * 4;
       const pos = y * width + x;
-      
       if (x < 0 || x >= width || y < 0 || y >= height) continue;
       if (visited[pos]) continue;
-      
       if (data[idx] === startR && data[idx + 1] === startG && data[idx + 2] === startB && data[idx + 3] === startA) {
         visited[pos] = 1;
         data[idx] = fillR;
         data[idx + 1] = fillG;
         data[idx + 2] = fillB;
         data[idx + 3] = 255;
-        
         stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
       }
     }
-    
     tempCtx.putImageData(imageData, 0, 0);
     this.ctx.drawImage(tempCanvas, 0, 0, this.canvas.width, this.canvas.height);
   }
 }
 
-// ==========================================================================
-// 4. COLOR ENGINE
-// ==========================================================================
 class ColorEngine {
   constructor() {
     this.wheelCanvas = document.getElementById('colorWheelCanvas');
     this.wheelCtx = this.wheelCanvas.getContext('2d');
     this.lightCanvas = document.getElementById('lightnessCanvas');
     this.lightCtx = this.lightCanvas.getContext('2d');
-    
     this.hue = 0;
     this.sat = 100;
     this.light = 50;
-    
     this.initWheel();
     this.initLightSlider();
     this.updateUI();
@@ -1420,23 +1133,19 @@ class ColorEngine {
     const cx = w / 2;
     const cy = h / 2;
     const radius = Math.min(cx, cy) - 5;
-
     for (let angle = 0; angle < 360; angle++) {
       const startAngle = (angle - 1) * Math.PI / 180;
       const endAngle = (angle + 1) * Math.PI / 180;
-      
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, radius, startAngle, endAngle);
       ctx.closePath();
-      
       const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-      grad.addColorStop(0, `hsl(${angle}, 10%, 100%)`);
-      grad.addColorStop(1, `hsl(${angle}, 100%, 50%)`);
+      grad.addColorStop(0, 'hsl(' + angle + ', 10%, 100%)');
+      grad.addColorStop(1, 'hsl(' + angle + ', 100%, 50%)');
       ctx.fillStyle = grad;
       ctx.fill();
     }
-
     this.wheelCanvas.addEventListener('mousedown', (e) => this.handleWheelInput(e));
     this.wheelCanvas.addEventListener('mousemove', (e) => {
       if (e.buttons === 1) this.handleWheelInput(e);
@@ -1447,18 +1156,12 @@ class ColorEngine {
     const rect = this.wheelCanvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    
-    // Get pixel data to determine hue/sat
-    // Note: We need to scale coordinates to canvas internal resolution
     const scaleX = this.wheelCanvas.width / rect.width;
     const scaleY = this.wheelCanvas.height / rect.height;
-    
     const pixel = this.wheelCtx.getImageData(x * scaleX, y * scaleY, 1, 1).data;
-    if (pixel[3] === 0) return; // Transparent/outside
-    
+    if (pixel[3] === 0) return;
     const rgb = { r: pixel[0], g: pixel[1], b: pixel[2] };
     const hsl = this.rgbToHsl(rgb.r, rgb.g, rgb.b);
-    
     this.hue = hsl.h;
     this.sat = hsl.s;
     this.updateUI();
@@ -1467,7 +1170,6 @@ class ColorEngine {
   initLightSlider() {
     const slider = document.getElementById('lightnessSlider');
     this.drawLightSlider();
-    
     const handleInput = (e) => {
       const rect = slider.getBoundingClientRect();
       const y = e.clientY - rect.top;
@@ -1475,7 +1177,6 @@ class ColorEngine {
       this.light = Math.round(100 - (ratio * 100));
       this.updateUI();
     };
-    
     slider.addEventListener('mousedown', (e) => {
       handleInput(e);
       const onMove = (ev) => handleInput(ev);
@@ -1492,16 +1193,12 @@ class ColorEngine {
     const ctx = this.lightCtx;
     const w = this.lightCanvas.width;
     const h = this.lightCanvas.height;
-    
     const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, `hsl(${this.hue}, ${this.sat}%, 100%)`);
-    grad.addColorStop(0.5, `hsl(${this.hue}, ${this.sat}%, 50%)`);
-    grad.addColorStop(1, `hsl(${this.hue}, ${this.sat}%, 0%)`);
-    
+    grad.addColorStop(0, 'hsl(' + this.hue + ', ' + this.sat + '%, 100%)');
+    grad.addColorStop(0.5, 'hsl(' + this.hue + ', ' + this.sat + '%, 50%)');
+    grad.addColorStop(1, 'hsl(' + this.hue + ', ' + this.sat + '%, 0%)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
-    
-    // Indicator
     const yPos = ((100 - this.light) / 100) * h;
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 2;
@@ -1558,13 +1255,10 @@ class ColorEngine {
       const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
       return Math.round(255 * color).toString(16).padStart(2, '0');
     };
-    return `#${f(0)}${f(8)}${f(4)}`;
+    return '#' + f(0) + f(8) + f(4);
   }
 }
 
-// ==========================================================================
-// 5. NETWORK MANAGER
-// ==========================================================================
 class NetworkManager {
   constructor() {
     this.peer = null;
@@ -1574,20 +1268,16 @@ class NetworkManager {
 
   initHost(code) {
     this.isHost = true;
-    // Use a deterministic prefix to avoid collisions on public PeerJS server
-    const peerId = `artchain-prod-${code}-${Date.now()}`;
+    const peerId = 'artchain-prod-' + code + '-' + Date.now();
     this.peer = new Peer(peerId);
-    
     this.peer.on('open', () => {
       console.log('Host peer open:', peerId);
       app.onConnected();
     });
-    
     this.peer.on('connection', (conn) => {
       conn.on('open', () => {
         this.connections.push(conn);
         conn.on('data', (data) => this.handleData(data, conn));
-        // Send current state to new joiner
         this.broadcast({
           type: 'STATE_SYNC',
           payload: {
@@ -1600,7 +1290,6 @@ class NetworkManager {
         });
       });
     });
-    
     this.peer.on('error', (err) => {
       console.error('Peer error:', err);
       app.notify('Failed to create room. Code may be in use.', 'error');
@@ -1610,9 +1299,8 @@ class NetworkManager {
   initClient(code) {
     this.isHost = false;
     this.peer = new Peer();
-    
     this.peer.on('open', () => {
-      const conn = this.peer.connect(`artchain-prod-${code}`);
+      const conn = this.peer.connect('artchain-prod-' + code);
       conn.on('open', () => {
         this.connections.push(conn);
         conn.on('data', (data) => this.handleData(data, conn));
@@ -1674,42 +1362,81 @@ class NetworkManager {
   }
 }
 
-// ==========================================================================
-// 6. MAIN APPLICATION CONTROLLER
-// ==========================================================================
 class App {
   constructor() {
     this.canvas = new CanvasEngine();
     this.color = new ColorEngine();
     this.network = new NetworkManager();
-    
     this.currentTool = 'brush';
     this.currentColor = '#000000';
     this.brushSize = 5;
     this.opacity = 100;
     this.eraserSize = 10;
-    
     this.bindGlobalEvents();
+    this.bindActions();
   }
 
   bindGlobalEvents() {
     document.getElementById('promptInput').addEventListener('input', (e) => {
       document.getElementById('charCount').textContent = e.target.value.length;
     });
-    
-    // Brush cursor tracking
     const cursor = document.getElementById('brushCursor');
     document.addEventListener('mousemove', (e) => {
       if (document.getElementById('view-game').classList.contains('hidden')) return;
       const size = this.currentTool === 'eraser' ? this.eraserSize : this.brushSize;
-      cursor.style.width = `${size}px`;
-      cursor.style.height = `${size}px`;
-      cursor.style.left = `${e.clientX}px`;
-      cursor.style.top = `${e.clientY}px`;
+      cursor.style.width = size + 'px';
+      cursor.style.height = size + 'px';
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
       cursor.style.display = 'block';
     });
     document.addEventListener('mouseleave', () => {
       cursor.style.display = 'none';
+    });
+  }
+
+  bindActions() {
+    document.querySelectorAll('[data-navigate]').forEach(el => {
+      el.addEventListener('click', () => {
+        this.navigate(el.dataset.navigate);
+      });
+    });
+    document.querySelectorAll('[data-action]').forEach(el => {
+      el.addEventListener('click', () => {
+        const action = el.dataset.action;
+        if (typeof this[action] === 'function') {
+          this[action]();
+        }
+      });
+    });
+    document.querySelectorAll('[data-tool]').forEach(el => {
+      el.addEventListener('click', () => {
+        this.setTool(el.dataset.tool);
+      });
+    });
+    document.getElementById('brushSize').addEventListener('input', (e) => {
+      this.updateBrushSize(e.target.value);
+    });
+    document.getElementById('opacity').addEventListener('input', (e) => {
+      this.updateOpacity(e.target.value);
+    });
+    document.getElementById('eraserSize').addEventListener('input', (e) => {
+      this.updateEraserSize(e.target.value);
+    });
+    document.getElementById('hexInput').addEventListener('input', (e) => {
+      this.handleHexInput(e.target.value);
+    });
+    document.getElementById('soloTimeSlider').addEventListener('input', (e) => {
+      const val = parseInt(e.target.value);
+      const m = Math.floor(val / 60);
+      const s = val % 60;
+      document.getElementById('soloTimeValue').textContent = m + ':' + s.toString().padStart(2, '0');
+    });
+    document.getElementById('multiTimeSlider').addEventListener('input', (e) => {
+      const val = parseInt(e.target.value);
+      const m = Math.floor(val / 60);
+      const s = val % 60;
+      document.getElementById('multiTimeValue').textContent = m + ':' + s.toString().padStart(2, '0');
     });
   }
 
@@ -1724,8 +1451,8 @@ class App {
   notify(message, type = 'info') {
     const container = document.getElementById('notificationContainer');
     const el = document.createElement('div');
-    el.className = `notification ${type}`;
-    el.innerHTML = `<span class="notification-text">${message}</span>`;
+    el.className = 'notification ' + type;
+    el.innerHTML = '<span style="font-size: 0.9rem; font-weight: 500; color: var(--color-text);">' + message + '</span>';
     container.appendChild(el);
     setTimeout(() => {
       el.style.opacity = '0';
@@ -1741,7 +1468,6 @@ class App {
     document.getElementById('createCode').value = code;
   }
 
-  // --- SOLO MODE ---
   startSolo() {
     state.mode = 'solo';
     state.drawingTime = parseInt(document.getElementById('soloTimeSlider').value);
@@ -1751,19 +1477,16 @@ class App {
     this.startPromptTimer(true);
   }
 
-  // --- MULTIPLAYER MODE ---
   createRoom() {
     const name = document.getElementById('createName').value.trim() || 'Host';
     const code = document.getElementById('createCode').value.trim().toUpperCase();
     if (!code) return this.notify('Please generate or enter a room code', 'error');
-    
     state.mode = 'multi';
     state.isHost = true;
     state.playerName = name;
     state.roomCode = code;
     state.drawingTime = parseInt(document.getElementById('multiTimeSlider').value);
     state.players = [{ id: state.playerId, name: name }];
-    
     this.network.initHost(code);
   }
 
@@ -1771,12 +1494,10 @@ class App {
     const name = document.getElementById('joinName').value.trim() || 'Player';
     const code = document.getElementById('joinCode').value.trim().toUpperCase();
     if (!code) return this.notify('Please enter a room code', 'error');
-    
     state.mode = 'multi';
     state.isHost = false;
     state.playerName = name;
     state.roomCode = code;
-    
     this.network.initClient(code);
   }
 
@@ -1788,17 +1509,13 @@ class App {
   updateWaitingRoom() {
     document.getElementById('waitingRoomCode').textContent = state.roomCode;
     document.getElementById('playerCount').textContent = state.players.length;
-    
     const list = document.getElementById('playerList');
-    list.innerHTML = state.players.map(p => `
-      <div style="background: var(--color-surface); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--color-border); display: flex; align-items: center; gap: 0.75rem;">
-        <div style="width: 32px; height: 32px; background: var(--color-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">
-          ${p.name.charAt(0).toUpperCase()}
-        </div>
-        <div style="flex: 1; font-weight: 600;">${p.name} ${p.id === state.playerId ? '(You)' : ''}</div>
-      </div>
-    `).join('');
-    
+    list.innerHTML = state.players.map(p => {
+      return '<div style="background: var(--color-surface); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--color-border); display: flex; align-items: center; gap: 0.75rem;">' +
+        '<div style="width: 32px; height: 32px; background: var(--color-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">' +
+        p.name.charAt(0).toUpperCase() + '</div>' +
+        '<div style="flex: 1; font-weight: 600;">' + p.name + (p.id === state.playerId ? ' (You)' : '') + '</div></div>';
+    }).join('');
     if (state.isHost) {
       document.getElementById('startSessionBtn').classList.remove('hidden');
     }
@@ -1818,7 +1535,6 @@ class App {
     this.routeView();
   }
 
-  // --- GAME LOGIC ---
   routeView() {
     if (state.mode === 'solo') {
       this.navigate('view-game');
@@ -1841,16 +1557,14 @@ class App {
     let timeLeft = isSolo ? 999 : CONFIG.PROMPT_TIME_LIMIT;
     const display = document.getElementById('promptTimer');
     display.textContent = isSolo ? '∞' : timeLeft;
-    
     if (state.promptInterval) clearInterval(state.promptInterval);
-    
     if (!isSolo) {
       state.promptInterval = setInterval(() => {
         timeLeft--;
         display.textContent = timeLeft;
         if (timeLeft <= 0) {
           clearInterval(state.promptInterval);
-          this.submitPrompt(true); // Auto-submit
+          this.submitPrompt(true);
         }
       }, 1000);
     }
@@ -1865,12 +1579,9 @@ class App {
 
   submitPrompt(isAuto = false) {
     if (state.promptInterval) clearInterval(state.promptInterval);
-    
     let text = document.getElementById('promptInput').value.trim();
-    if (!text) text = "A mysterious object"; // Fallback
-    
+    if (!text) text = "A mysterious object";
     state.prompts[state.playerId] = text;
-    
     if (state.mode === 'solo') {
       state.currentPrompt = text;
       state.promptAuthor = 'You';
@@ -1892,30 +1603,29 @@ class App {
       this.assignTargets();
       state.phase = 'DRAW';
       state.currentRound = 1;
-      this.network.broadcast({ 
-        type: 'PHASE_CHANGE', 
-        payload: { phase: 'DRAW', currentRound: 1, prompts: state.prompts, drawings: {} } 
+      this.network.broadcast({
+        type: 'PHASE_CHANGE',
+        payload: { phase: 'DRAW', currentRound: 1, prompts: state.prompts, drawings: {} }
       });
       this.routeView();
     } else if (state.phase === 'DRAW') {
-      const allDone = state.players.every(p => 
+      const allDone = state.players.every(p =>
         state.drawings[p.id] && state.drawings[p.id].length >= state.currentRound
       );
-      
       if (allDone) {
         if (state.currentRound < state.players.length) {
           state.currentRound++;
           this.assignTargets();
-          this.network.broadcast({ 
-            type: 'PHASE_CHANGE', 
-            payload: { phase: 'DRAW', currentRound: state.currentRound, prompts: state.prompts, drawings: state.drawings } 
+          this.network.broadcast({
+            type: 'PHASE_CHANGE',
+            payload: { phase: 'DRAW', currentRound: state.currentRound, prompts: state.prompts, drawings: state.drawings }
           });
           this.routeView();
         } else {
           state.phase = 'REVEAL';
-          this.network.broadcast({ 
-            type: 'PHASE_CHANGE', 
-            payload: { phase: 'REVEAL', prompts: state.prompts, drawings: state.drawings } 
+          this.network.broadcast({
+            type: 'PHASE_CHANGE',
+            payload: { phase: 'REVEAL', prompts: state.prompts, drawings: state.drawings }
           });
           this.routeView();
         }
@@ -1926,7 +1636,6 @@ class App {
   assignTargets() {
     const ids = state.players.map(p => p.id);
     ids.forEach((id, index) => {
-      // Shift backwards by currentRound
       const targetIdx = (index - state.currentRound + ids.length) % ids.length;
       if (id === state.playerId) {
         state.myTargetId = ids[targetIdx];
@@ -1935,11 +1644,9 @@ class App {
   }
 
   setupGameCanvas() {
-    // Ensure canvas is visible before resizing
     setTimeout(() => {
       this.canvas.resize();
-      this.color.updateUI(); // Re-render color picker
-      
+      this.color.updateUI();
       if (state.mode === 'multi' && state.myTargetId && state.drawings[state.myTargetId]) {
         const history = state.drawings[state.myTargetId];
         if (history.length > 0) {
@@ -1950,17 +1657,14 @@ class App {
       } else if (state.mode === 'solo') {
         this.canvas.clear();
       }
-      
       const targetPlayer = state.players.find(p => p.id === state.myTargetId);
       document.getElementById('activePromptText').textContent = state.prompts[state.myTargetId] || 'Unknown Prompt';
       document.getElementById('activePromptAuthor').textContent = targetPlayer ? targetPlayer.name : 'Unknown';
-      
       if (state.mode === 'solo') {
         document.getElementById('pauseBtn').classList.remove('hidden');
       } else {
         document.getElementById('pauseBtn').classList.add('hidden');
       }
-      
       this.startGameTimer();
     }, 100);
   }
@@ -1970,7 +1674,6 @@ class App {
     state.startTime = Date.now();
     state.isPaused = false;
     this.updateTimerDisplay();
-    
     if (state.timerInterval) clearInterval(state.timerInterval);
     state.timerInterval = setInterval(() => {
       if (!state.isPaused) {
@@ -1988,8 +1691,7 @@ class App {
     const el = document.getElementById('gameTimer');
     const m = Math.floor(state.timeLeft / 60);
     const s = state.timeLeft % 60;
-    el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
-    
+    el.textContent = m + ':' + s.toString().padStart(2, '0');
     el.classList.remove('warning', 'danger');
     if (state.timeLeft <= 10) el.classList.add('danger');
     else if (state.timeLeft <= 30) el.classList.add('warning');
@@ -1999,7 +1701,6 @@ class App {
     state.isPaused = !state.isPaused;
     const overlay = document.getElementById('pauseOverlay');
     const btn = document.getElementById('pauseBtn');
-    
     if (state.isPaused) {
       overlay.classList.remove('hidden');
       btn.textContent = '▶️ Resume Timer';
@@ -2012,10 +1713,8 @@ class App {
   finishDrawing() {
     clearInterval(state.timerInterval);
     const dataUrl = this.canvas.exportData();
-    
     if (!state.drawings[state.playerId]) state.drawings[state.playerId] = [];
     state.drawings[state.playerId].push(dataUrl);
-    
     if (state.mode === 'solo') {
       state.phase = 'REVEAL';
       this.routeView();
@@ -2029,7 +1728,6 @@ class App {
     }
   }
 
-  // --- TOOL ACTIONS ---
   setTool(tool) {
     this.currentTool = tool;
     document.querySelectorAll('.tool-btn').forEach(btn => {
@@ -2054,18 +1752,16 @@ class App {
 
   undo() { this.canvas.undo(); }
   redo() { this.canvas.redo(); }
-  clearCanvas() { 
-    if (confirm('Clear the entire canvas?')) this.canvas.clear(); 
+  clearCanvas() {
+    if (confirm('Clear the entire canvas?')) this.canvas.clear();
   }
 
   pickColor(x, y) {
-    // Get color from canvas at CSS coordinates
     const rect = this.canvas.canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     const pixel = this.canvas.ctx.getImageData(x * dpr, y * dpr, 1, 1).data;
     if (pixel[3] === 0) return;
-    
-    const hex = `#${[pixel[0], pixel[1], pixel[2]].map(v => v.toString(16).padStart(2, '0')).join('')}`;
+    const hex = '#' + [pixel[0], pixel[1], pixel[2]].map(v => v.toString(16).padStart(2, '0')).join('');
     this.color.setFromHex(hex);
     this.setTool('brush');
     this.notify('Color sampled', 'success');
@@ -2077,28 +1773,21 @@ class App {
     }
   }
 
-  // --- REVEAL ---
   renderReveal() {
     const grid = document.getElementById('revealGrid');
     grid.innerHTML = '';
-    
     state.players.forEach(player => {
       const prompt = state.prompts[player.id] || 'No prompt defined';
       const history = state.drawings[player.id] || [];
       const finalImage = history.length > 0 ? history[history.length - 1] : '';
-      
       const card = document.createElement('div');
       card.className = 'reveal-card';
-      card.innerHTML = `
-        <div class="reveal-image-wrapper">
-          ${finalImage ? `<img src="${finalImage}" class="reveal-image" alt="Drawing">` : '<div style="color:#999;">No drawing submitted</div>'}
-        </div>
-        <div class="reveal-info">
-          <div class="reveal-prompt">"${prompt}"</div>
-          <div class="reveal-meta">Original prompt by: <strong>${player.name}</strong></div>
-          ${finalImage ? `<button class="btn btn-secondary btn-sm" onclick="app.downloadImage('${finalImage}', '${player.name}_art.jpg')">⬇️ Download</button>` : ''}
-        </div>
-      `;
+      card.innerHTML = '<div class="reveal-image-wrapper">' +
+        (finalImage ? '<img src="' + finalImage + '" class="reveal-image" alt="Drawing">' : '<div style="color:#999;">No drawing submitted</div>') +
+        '</div><div class="reveal-info"><div class="reveal-prompt">"' + prompt + '"</div>' +
+        '<div class="reveal-meta">Original prompt by: <strong>' + player.name + '</strong></div>' +
+        (finalImage ? '<button class="btn btn-secondary btn-sm" onclick="app.downloadImage(\'' + finalImage + '\', \'' + player.name + '_art.jpg\')">⬇️ Download</button>' : '') +
+        '</div>';
       grid.appendChild(card);
     });
   }
@@ -2113,7 +1802,6 @@ class App {
 
   returnToLobby() {
     this.network.disconnect();
-    // Reset state
     state.players = [];
     state.prompts = {};
     state.drawings = {};
@@ -2122,24 +1810,7 @@ class App {
   }
 }
 
-// Initialize Application
-var app = new App();
-window.app = app; // Explicitly expose to inline onclick handlers
-
-// Slider UI updates
-document.getElementById('soloTimeSlider').addEventListener('input', (e) => {
-  const val = parseInt(e.target.value);
-  const m = Math.floor(val / 60);
-  const s = val % 60;
-  document.getElementById('soloTimeValue').textContent = `${m}:${s.toString().padStart(2, '0')}`;
-});
-
-document.getElementById('multiTimeSlider').addEventListener('input', (e) => {
-  const val = parseInt(e.target.value);
-  const m = Math.floor(val / 60);
-  const s = val % 60;
-  document.getElementById('multiTimeValue').textContent = `${m}:${s.toString().padStart(2, '0')}`;
-});
+window.app = new App();
 </script>
 </body>
 </html>

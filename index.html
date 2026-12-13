@@ -771,7 +771,7 @@
       <h3>🚪 Join a Session</h3>
       <p>Enter a room code to collaborate with the host.</p>
     </div>
- 9  </div>
+   </div>
 </div>
 
 <!-- SOLO SETUP VIEW -->
@@ -878,7 +878,7 @@
       <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
         <button class="btn btn-ghost btn-sm" onclick="app.autoGeneratePrompt()" style="width: auto; padding-left: 0;">🎲 Auto-Generate</button>
         <span class="text-sm text-muted"><span id="charCount">0</span>/250</span>
-      </div
+      </div>
     </div>
     
     <button class="btn btn-primary" onclick="app.submitPrompt()">Lock In Prompt</button>
@@ -2123,7 +2123,8 @@ class App {
 }
 
 // Initialize Application
-const app = new App();
+var app = new App();
+window.app = app; // Explicitly expose to inline onclick handlers
 
 // Slider UI updates
 document.getElementById('soloTimeSlider').addEventListener('input', (e) => {

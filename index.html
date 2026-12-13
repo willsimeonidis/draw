@@ -6,255 +6,897 @@
 <title>ArtChain - Collaborative Drawing Game</title>
 <style>
   :root {
-    --bg: #0a0a0f; --surface: #14141f; --surface-light: #1f1f2e;
-    --primary: #6366f1; --primary-hover: #818cf8; --secondary: #ec4899;
-    --text: #f1f5f9; --text-dim: #94a3b8; --success: #22c55e;
-    --danger: #ef4444; --warning: #f59e0b;
+    --bg: #0a0a0f;
+    --surface: #14141f;
+    --surface-light: #1f1f2e;
+    --surface-lighter: #2a2a3d;
+    --primary: #6366f1;
+    --primary-hover: #818cf8;
+    --primary-dark: #4f46e5;
+    --secondary: #ec4899;
+    --secondary-hover: #f472b6;
+    --text: #f1f5f9;
+    --text-dim: #94a3b8;
+    --text-dimmer: #64748b;
+    --success: #22c55e;
+    --success-hover: #16a34a;
+    --danger: #ef4444;
+    --danger-hover: #dc2626;
+    --warning: #f59e0b;
+    --warning-hover: #d97706;
+    --border: rgba(99,102,241,0.2);
+    --border-hover: rgba(99,102,241,0.4);
+    --shadow: rgba(0,0,0,0.3);
+    --shadow-lg: rgba(0,0,0,0.5);
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
   
   body {
-    background: var(--bg); color: var(--text);
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    min-height: 100vh; overflow-x: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
     background-image: 
       radial-gradient(at 20% 30%, rgba(99,102,241,0.08) 0px, transparent 50%),
-      radial-gradient(at 80% 70%, rgba(236,72,153,0.08) 0px, transparent 50%);
+      radial-gradient(at 80% 70%, rgba(236,72,153,0.08) 0px, transparent 50%),
+      radial-gradient(at 50% 50%, rgba(139,92,246,0.05) 0px, transparent 50%);
   }
 
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
-  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-  @keyframes glow { 0%, 100% { box-shadow: 0 0 20px rgba(99,102,241,0.3); } 50% { box-shadow: 0 0 40px rgba(99,102,241,0.6); } }
-  @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-  .hidden { display: none !important; }
-  
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeInLeft {
+    from { opacity: 0; transform: translateX(-30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes fadeInRight {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes scaleInBounce {
+    0% { opacity: 0; transform: scale(0.3); }
+    50% { transform: scale(1.05); }
+    70% { transform: scale(0.95); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 20px rgba(99,102,241,0.3); }
+    50% { box-shadow: 0 0 40px rgba(99,102,241,0.6); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-15px) rotate(2deg); }
+  }
+
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(99,102,241,0.3); }
+    50% { box-shadow: 0 0 40px rgba(99,102,241,0.6); }
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 30px rgba(99,102,241,0.4); }
+    50% { box-shadow: 0 0 60px rgba(99,102,241,0.8); }
+  }
+
+  @keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-50px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translateX(50px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(50px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-50px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  @keyframes ripple {
+    0% { transform: scale(0); opacity: 1; }
+    100% { transform: scale(4); opacity: 0; }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes typewriter {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  /* ===== UTILITY CLASSES ===== */
+  .hidden {
+    display: none !important;
+  }
+
+  .fade-in {
+    animation: fadeIn 0.6s ease;
+  }
+
+  .scale-in {
+    animation: scaleIn 0.4s ease;
+  }
+
+  /* ===== CONTAINER ===== */
   .container {
-    width: 100%; max-width: 600px; padding: 60px 24px;
+    width: 100%;
+    max-width: 600px;
+    padding: 60px 24px;
     margin: 0 auto;
     animation: fadeIn 0.6s ease;
   }
 
+  /* ===== LOGO ===== */
   .logo {
-    font-size: 64px; font-weight: 900; letter-spacing: -2px; margin-bottom: 12px;
+    font-size: 72px;
+    font-weight: 900;
+    letter-spacing: -3px;
+    margin-bottom: 16px;
     text-align: center;
-    background: linear-gradient(135deg, #818cf8, #c084fc, #f472b6);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    animation: float 3s ease-in-out infinite;
+    background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f472b6 100%);
+    background-size: 200% 200%;
+    animation: gradientShift 3s ease infinite, float 3s ease-in-out infinite;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 40px rgba(139,92,246,0.3);
   }
-  .subtitle { 
-    color: var(--text-dim); font-size: 18px; margin-bottom: 60px; 
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 18px;
+    margin-bottom: 60px;
     text-align: center;
+    animation: fadeIn 0.6s ease 0.2s both;
   }
-  
+
+  /* ===== BUTTONS ===== */
   .btn {
     background: linear-gradient(135deg, var(--primary), var(--primary-hover));
-    color: white; border: none; border-radius: 12px;
-    padding: 16px 32px; font-size: 16px; font-weight: 700; cursor: pointer;
-    transition: all 0.3s; width: 100%; margin-top: 12px;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 16px 32px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 100%;
+    margin-top: 12px;
     box-shadow: 0 4px 20px rgba(99,102,241,0.3);
+    position: relative;
+    overflow: hidden;
   }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.5); }
-  .btn:active { transform: translateY(0) scale(0.98); }
-  .btn-secondary { background: var(--surface-light); }
-  .btn-secondary:hover { background: #2a2a3d; }
-  .btn-small { padding: 10px 18px; font-size: 14px; }
 
+  .btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+  }
+
+  .btn:hover::before {
+    width: 300px;
+    height: 300px;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(99,102,241,0.5);
+  }
+
+  .btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .btn-secondary {
+    background: var(--surface-light);
+    box-shadow: 0 4px 20px var(--shadow);
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface-lighter);
+  }
+
+  .btn-small {
+    padding: 10px 18px;
+    font-size: 14px;
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, var(--success), var(--success-hover));
+    box-shadow: 0 4px 20px rgba(34,197,94,0.3);
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, var(--danger), var(--danger-hover));
+    box-shadow: 0 4px 20px rgba(239,68,68,0.3);
+  }
+
+  /* ===== LOBBY BUTTONS ===== */
   .lobby-btn {
     background: linear-gradient(135deg, var(--surface), var(--surface-light));
-    border: 2px solid rgba(99,102,241,0.2); border-radius: 16px;
-    padding: 40px; cursor: pointer; transition: all 0.3s;
-    margin-bottom: 20px; text-align: center;
-  }
-  .lobby-btn:hover { 
-    transform: translateY(-4px); border-color: var(--primary); 
-    box-shadow: 0 12px 40px rgba(99,102,241,0.3); 
-  }
-  .lobby-btn h3 { font-size: 28px; margin-bottom: 12px; }
-  .lobby-btn p { color: var(--text-dim); font-size: 16px; }
-
-  .input-group { text-align: left; margin-bottom: 24px; }
-  .input-group label { 
-    display: block; font-size: 14px; font-weight: 700; 
-    color: var(--text-dim); margin-bottom: 10px; 
-    text-transform: uppercase; letter-spacing: 0.5px; 
-  }
-  .input-group input, .input-group select {
-    width: 100%; background: var(--surface); 
-    border: 2px solid rgba(99,102,241,0.2); color: var(--text);
-    padding: 16px 20px; border-radius: 12px; font-size: 16px; 
-    font-weight: 600; outline: none; transition: all 0.3s;
-  }
-  .input-group input:focus, .input-group select:focus { 
-    border-color: var(--primary); 
-    box-shadow: 0 0 0 4px rgba(99,102,241,0.1); 
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
   }
 
-  .slider-container {
-    display: flex; align-items: center; gap: 16px; margin-top: 12px;
-  }
-  .slider-container input[type="range"] {
-    flex: 1; accent-color: var(--primary); height: 8px;
-  }
-  .slider-value {
-    font-size: 18px; font-weight: 700; color: var(--primary);
-    min-width: 60px; text-align: right;
+  .lobby-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(236,72,153,0.1));
+    opacity: 0;
+    transition: opacity 0.3s;
   }
 
-  .room-code-display {
-    background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(236,72,153,0.15));
-    border: 2px solid rgba(99,102,241,0.3); border-radius: 16px;
-    padding: 40px; text-align: center; margin-bottom: 32px;
-    animation: glow 2s ease-in-out infinite;
-  }
-  .room-code-display .label { 
-    font-size: 14px; color: var(--text-dim); margin-bottom: 12px; 
-    text-transform: uppercase; letter-spacing: 1px; 
-  }
-  .room-code-display .code { 
-    font-size: 56px; font-weight: 900; letter-spacing: 4px; 
-    color: var(--primary); 
+  .lobby-btn:hover::before {
+    opacity: 1;
   }
 
-  .player-item {
-    background: var(--surface); border-radius: 12px; padding: 16px 20px;
-    margin-bottom: 8px; display: flex; align-items: center; gap: 12px;
-    border: 1px solid rgba(99,102,241,0.1);
+  .lobby-btn:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+    box-shadow: 0 12px 40px rgba(99,102,241,0.3);
   }
-  .player-avatar {
-    width: 40px; height: 40px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 18px;
-  }
-  .player-name { font-weight: 600; flex: 1; }
 
-  .notification {
-    position: fixed; top: 24px; right: 24px; background: var(--surface);
-    border: 2px solid var(--primary); border-radius: 12px; padding: 16px 24px;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.5); z-index: 1000;
-    animation: fadeIn 0.4s ease;
+  .lobby-btn h3 {
+    font-size: 28px;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
   }
-  .notification.error { border-color: var(--danger); }
-  .notification.success { border-color: var(--success); }
 
-  /* GAME UI - Speed Draw Style */
-  #game-ui {
-    width: 100%; height: 100vh; display: flex;
+  .lobby-btn p {
+    color: var(--text-dim);
+    font-size: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== INPUT GROUPS ===== */
+  .input-group {
+    text-align: left;
+    margin-bottom: 24px;
     animation: fadeIn 0.5s ease;
   }
 
+  .input-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .input-group input,
+  .input-group select,
+  .input-group textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--text);
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    outline: none;
+    transition: all 0.3s;
+    font-family: inherit;
+  }
+
+  .input-group input:focus,
+  .input-group select:focus,
+  .input-group textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(99,102,241,0.1);
+  }
+
+  .input-group textarea {
+    resize: none;
+    min-height: 120px;
+  }
+
+  /* ===== SLIDER CONTAINER ===== */
+  .slider-container {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 12px;
+  }
+
+  .slider-container input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+    height: 8px;
+    cursor: pointer;
+  }
+
+  .slider-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary);
+    min-width: 60px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===== ROOM CODE DISPLAY ===== */
+  .room-code-display {
+    background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(236,72,153,0.15));
+    border: 2px solid rgba(99,102,241,0.3);
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    margin-bottom: 32px;
+    animation: glowPulse 2s ease-in-out infinite;
+  }
+
+  .room-code-display .label {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .room-code-display .code {
+    font-size: 56px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: var(--primary);
+    text-shadow: 0 0 20px rgba(99,102,241,0.5);
+  }
+
+  /* ===== PLAYER ITEM ===== */
+  .player-item {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid var(--border);
+    animation: slideInLeft 0.4s ease;
+  }
+
+  .player-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .player-name {
+    font-weight: 600;
+    flex: 1;
+  }
+
+  /* ===== NOTIFICATIONS ===== */
+  .notification {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 2px solid var(--primary);
+    border-radius: 12px;
+    padding: 16px 24px;
+    box-shadow: 0 8px 30px var(--shadow-lg);
+    z-index: 1000;
+    animation: slideInRight 0.4s ease;
+    max-width: 400px;
+  }
+
+  .notification.error {
+    border-color: var(--danger);
+    background: linear-gradient(135deg, var(--surface), rgba(239,68,68,0.1));
+  }
+
+  .notification.success {
+    border-color: var(--success);
+    background: linear-gradient(135deg, var(--surface), rgba(34,197,94,0.1));
+  }
+
+  .notification.warning {
+    border-color: var(--warning);
+    background: linear-gradient(135deg, var(--surface), rgba(245,158,11,0.1));
+  }
+
+  /* ===== GAME UI - SPEED DRAW STYLE ===== */
+  #game-ui {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    animation: fadeIn 0.5s ease;
+  }
+
+  /* ===== LEFT PANEL ===== */
   .left-panel {
-    width: 280px; background: var(--surface); padding: 20px;
-    display: flex; flex-direction: column; gap: 16px;
-    border-right: 1px solid rgba(99,102,241,0.1);
+    width: 280px;
+    background: var(--surface);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    border-right: 1px solid var(--border);
     overflow-y: auto;
+    animation: slideInLeft 0.5s ease;
+  }
+
+  .left-panel::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .left-panel::-webkit-scrollbar-track {
+    background: var(--surface);
+  }
+
+  .left-panel::-webkit-scrollbar-thumb {
+    background: var(--surface-lighter);
+    border-radius: 3px;
   }
 
   .panel-section {
-    background: var(--surface-light); border-radius: 12px; padding: 16px;
-  }
-  .panel-section h4 {
-    font-size: 12px; color: var(--text-dim); text-transform: uppercase;
-    letter-spacing: 1px; margin-bottom: 12px;
+    background: var(--surface-light);
+    border-radius: 12px;
+    padding: 16px;
+    animation: fadeIn 0.5s ease;
   }
 
+  .panel-section h4 {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  /* ===== TOOL ITEMS ===== */
   .tool-item {
-    display: flex; align-items: center; gap: 12px; padding: 12px;
-    background: var(--surface); border-radius: 8px; margin-bottom: 8px;
-    cursor: pointer; transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--surface);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
     border: 2px solid transparent;
   }
-  .tool-item:hover { background: #2a2a3d; }
-  .tool-item.active { border-color: var(--primary); background: rgba(99,102,241,0.1); }
-  .tool-item .icon { font-size: 20px; }
-  .tool-item .label { font-weight: 600; flex: 1; }
 
+  .tool-item:hover {
+    background: var(--surface-lighter);
+    transform: translateX(4px);
+  }
+
+  .tool-item.active {
+    border-color: var(--primary);
+    background: rgba(99,102,241,0.1);
+  }
+
+  .tool-item .icon {
+    font-size: 20px;
+    width: 24px;
+    text-align: center;
+  }
+
+  .tool-item .label {
+    font-weight: 600;
+    flex: 1;
+  }
+
+  .tool-item .shortcut {
+    font-size: 11px;
+    color: var(--text-dimmer);
+    background: var(--surface-lighter);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* ===== COLOR WHEEL ===== */
   .color-wheel-container {
-    position: relative; width: 100%; aspect-ratio: 1;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
     margin-top: 12px;
   }
+
   #colorWheelCanvas {
-    width: 100%; height: 100%; border-radius: 50%;
-    cursor: crosshair; border: 3px solid var(--surface);
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    cursor: crosshair;
+    border: 3px solid var(--surface);
+    box-shadow: 0 4px 20px var(--shadow);
+    transition: transform 0.2s;
   }
+
+  #colorWheelCanvas:hover {
+    transform: scale(1.02);
+  }
+
   .color-preview-large {
-    width: 60px; height: 60px; border-radius: 50%;
-    margin: 12px auto 0; border: 3px solid var(--surface);
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    margin: 12px auto 0;
+    border: 3px solid var(--surface);
+    box-shadow: 0 4px 20px var(--shadow);
+    transition: all 0.3s;
   }
 
+  .color-preview-large:hover {
+    transform: scale(1.1);
+  }
+
+  /* ===== CANVAS AREA ===== */
   .canvas-area {
-    flex: 1; display: flex; flex-direction: column;
-    background: #ffffff; position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    position: relative;
+    animation: fadeIn 0.5s ease;
   }
 
+  /* ===== TOP BAR ===== */
   .top-bar {
-    background: var(--surface); padding: 16px 24px;
-    display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 1px solid rgba(99,102,241,0.1);
+    background: var(--surface);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    animation: slideDown 0.4s ease;
   }
-  .timer-display {
-    font-size: 32px; font-weight: 900; font-variant-numeric: tabular-nums;
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  }
-  .timer-display.warning { color: var(--warning); -webkit-text-fill-color: var(--warning); }
-  .timer-display.danger { color: var(--danger); -webkit-text-fill-color: var(--danger); animation: pulse 0.5s ease-in-out infinite; }
 
+  .timer-display {
+    font-size: 32px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    transition: all 0.3s;
+  }
+
+  .timer-display.warning {
+    background: linear-gradient(135deg, var(--warning), var(--warning-hover));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .timer-display.danger {
+    background: linear-gradient(135deg, var(--danger), var(--danger-hover));
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: pulse 0.5s ease-in-out infinite;
+  }
+
+  /* ===== PROMPT BANNER ===== */
   .prompt-banner {
     background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(236,72,153,0.1));
-    border: 1px solid rgba(99,102,241,0.2); border-radius: 12px;
-    padding: 16px 20px; margin: 12px 24px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 12px 24px;
+    animation: slideInLeft 0.5s ease;
   }
-  .prompt-banner .lbl { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
-  .prompt-banner .txt { font-size: 18px; font-weight: 700; }
-  .prompt-banner .author { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
 
+  .prompt-banner .lbl {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  .prompt-banner .txt {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .prompt-banner .author {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* ===== CANVAS CONTAINER ===== */
   .canvas-container {
-    flex: 1; position: relative; cursor: none;
-    margin: 12px 24px; border-radius: 12px; overflow: hidden;
-    border: 2px solid rgba(99,102,241,0.2);
+    flex: 1;
+    position: relative;
+    cursor: none;
+    margin: 12px 24px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    background: #ffffff;
+    box-shadow: 0 4px 20px var(--shadow);
   }
-  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-  
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  /* ===== BRUSH CURSOR ===== */
   .brush-cursor {
-    position: fixed; pointer-events: none; border: 2px solid rgba(0,0,0,0.5);
-    border-radius: 50%; z-index: 1000; display: none;
+    position: fixed;
+    pointer-events: none;
+    border: 2px solid rgba(0,0,0,0.5);
+    border-radius: 50%;
+    z-index: 1000;
+    display: none;
+    background: rgba(255,255,255,0.1);
+    transition: width 0.1s, height 0.1s;
   }
 
+  /* ===== PAUSE OVERLAY ===== */
   .pause-overlay {
-    position: absolute; inset: 0; background: rgba(0,0,0,0.8);
-    display: flex; align-items: center; justify-content: center;
-    z-index: 100; backdrop-filter: blur(8px);
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+    animation: fadeIn 0.3s ease;
   }
-  .pause-overlay h2 { font-size: 48px; color: white; }
 
-  .prompt-screen {
-    width: 100%; max-width: 600px; padding: 60px 24px;
-    margin: 0 auto; animation: scaleIn 0.5s ease;
+  .pause-overlay h2 {
+    font-size: 64px;
+    color: white;
+    text-shadow: 0 0 40px rgba(255,255,255,0.5);
+    animation: pulse 1s ease-in-out infinite;
   }
+
+  /* ===== PROMPT SCREEN ===== */
+  .prompt-screen {
+    width: 100%;
+    max-width: 600px;
+    padding: 60px 24px;
+    margin: 0 auto;
+    animation: scaleIn 0.5s ease;
+  }
+
   .prompt-input {
-    width: 100%; background: var(--surface); border: 2px solid rgba(99,102,241,0.2);
-    color: var(--text); padding: 20px; border-radius: 16px; font-size: 18px;
-    font-family: inherit; resize: none; outline: none; transition: all 0.3s;
+    width: 100%;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--text);
+    padding: 20px;
+    border-radius: 16px;
+    font-size: 18px;
+    font-family: inherit;
+    resize: none;
+    outline: none;
+    transition: all 0.3s;
     min-height: 150px;
   }
-  .prompt-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(99,102,241,0.1); }
-  .char-counter { text-align: right; font-size: 12px; color: var(--text-dim); margin-top: 6px; }
 
+  .prompt-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(99,102,241,0.1);
+  }
+
+  .char-counter {
+    text-align: right;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  .char-counter.warning {
+    color: var(--warning);
+  }
+
+  .char-counter.danger {
+    color: var(--danger);
+  }
+
+  /* ===== REVEAL SCREEN ===== */
   .reveal-screen {
-    width: 100%; max-width: 1200px; padding: 40px 24px;
-    margin: 0 auto; animation: fadeIn 0.6s ease;
+    width: 100%;
+    max-width: 1200px;
+    padding: 40px 24px;
+    margin: 0 auto;
+    animation: fadeIn 0.6s ease;
+    overflow-y: auto;
+    height: 100vh;
   }
+
+  .reveal-header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeInDown 0.6s ease;
+  }
+
+  .reveal-header h2 {
+    font-size: 48px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
   .reveal-card {
-    background: var(--surface); border-radius: 16px; padding: 24px;
-    margin-bottom: 24px; border: 1px solid rgba(99,102,241,0.1);
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+    animation: fadeInUp 0.6s ease;
   }
+
   .reveal-image {
-    width: 100%; background: #fff; border-radius: 12px;
-    border: 2px solid rgba(99,102,241,0.2); margin-bottom: 16px;
+    width: 100%;
+    background: #fff;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    margin-bottom: 16px;
+    box-shadow: 0 4px 20px var(--shadow);
+  }
+
+  .reveal-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .stat-box {
+    background: var(--surface-light);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-box .value {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+
+  .stat-box .label {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .left-panel {
+      width: 100%;
+      height: auto;
+      max-height: 200px;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+
+    #game-ui {
+      flex-direction: column;
+    }
+
+    .logo {
+      font-size: 48px;
+    }
+
+    .room-code-display .code {
+      font-size: 36px;
+    }
   }
 </style>
 </head>
@@ -263,7 +905,7 @@
 <!-- LOBBY -->
 <div class="container" id="lobby">
   <div class="logo">ArtChain</div>
-  <div class="subtitle">Collaborative drawing game</div>
+  <div class="subtitle">Collaborative drawing game with friends</div>
   
   <div class="lobby-btn" id="singlePlayerBtn">
     <h3>🎨 Single Player</h3>
@@ -283,11 +925,11 @@
 
 <!-- SINGLE PLAYER SETUP -->
 <div class="container hidden" id="single-setup">
-  <h2 style="text-align:center; margin-bottom:8px;">Single Player Mode</h2>
-  <div class="subtitle">Set up your drawing session</div>
+  <h2 style="text-align:center; margin-bottom:8px; animation: fadeInDown 0.5s ease;">Single Player Mode</h2>
+  <div class="subtitle" style="animation: fadeIn 0.5s ease 0.1s both;">Set up your drawing session</div>
   
   <div class="input-group">
-    <label>Drawing Time (30s - 15min)</label>
+    <label>Drawing Time (30 seconds - 15 minutes)</label>
     <div class="slider-container">
       <input type="range" id="soloTimeSlider" min="30" max="900" step="30" value="120"/>
       <div class="slider-value" id="soloTimeValue">2:00</div>
@@ -295,23 +937,24 @@
   </div>
   
   <button class="btn" id="startSoloBtn">Start Drawing</button>
-  <button class="btn btn-secondary" id="soloBackBtn">Back</button>
+  <button class="btn btn-secondary" id="soloBackBtn">Back to Lobby</button>
 </div>
 
 <!-- PROMPT SCREEN -->
 <div class="prompt-screen hidden" id="prompt-screen">
-  <h2 style="text-align:center; margin-bottom:8px;">Write Your Prompt</h2>
-  <div class="subtitle">Be creative! Take your time.</div>
+  <h2 style="text-align:center; margin-bottom:8px; animation: fadeInDown 0.5s ease;">Write Your Prompt</h2>
+  <div class="subtitle" style="animation: fadeIn 0.5s ease 0.1s both;">Be creative! Take your time - no timer yet.</div>
   <textarea class="prompt-input" id="promptInput" maxlength="250" placeholder="Describe what should be drawn..."></textarea>
-  <div class="char-counter"><span id="charCount">0</span>/250</div>
+  <div class="char-counter"><span id="charCount">0</span>/250 characters</div>
   <button class="btn btn-secondary" id="autoPromptBtn" style="margin-top:16px;">🎲 Auto Generate Prompt</button>
   <button class="btn" id="confirmPromptBtn" style="margin-top:12px;">Confirm & Start Timer</button>
+  <button class="btn btn-secondary" id="promptBackBtn" style="margin-top:12px;">Back</button>
 </div>
 
 <!-- CREATE ROOM -->
 <div class="container hidden" id="create-screen">
-  <h2 style="text-align:center; margin-bottom:8px;">Create a Room</h2>
-  <div class="subtitle">Set up your multiplayer game</div>
+  <h2 style="text-align:center; margin-bottom:8px; animation: fadeInDown 0.5s ease;">Create a Room</h2>
+  <div class="subtitle" style="animation: fadeIn 0.5s ease 0.1s both;">Set up your multiplayer game</div>
   
   <div class="input-group">
     <label>Your Name</label>
@@ -319,13 +962,13 @@
   </div>
   
   <div class="input-group">
-    <label>Room Code</label>
+    <label>Room Code (case-insensitive)</label>
     <input type="text" id="createCode" placeholder="Enter or generate a code" maxlength="20"/>
-    <button class="btn btn-small btn-secondary" id="generateCodeBtn" style="margin-top:8px;">🎲 Generate Random</button>
+    <button class="btn btn-small btn-secondary" id="generateCodeBtn" style="margin-top:8px;">🎲 Generate Random Code</button>
   </div>
   
   <div class="input-group">
-    <label>Drawing Time (30s - 5min)</label>
+    <label>Drawing Time (30 seconds - 5 minutes)</label>
     <div class="slider-container">
       <input type="range" id="multiTimeSlider" min="30" max="300" step="30" value="60"/>
       <div class="slider-value" id="multiTimeValue">1:00</div>
@@ -333,13 +976,13 @@
   </div>
   
   <button class="btn" id="createRoomSubmit">Create Room</button>
-  <button class="btn btn-secondary" id="createBack">Back</button>
+  <button class="btn btn-secondary" id="createBack">Back to Lobby</button>
 </div>
 
 <!-- JOIN ROOM -->
 <div class="container hidden" id="join-screen">
-  <h2 style="text-align:center; margin-bottom:8px;">Join a Room</h2>
-  <div class="subtitle">Enter the code from the host</div>
+  <h2 style="text-align:center; margin-bottom:8px; animation: fadeInDown 0.5s ease;">Join a Room</h2>
+  <div class="subtitle" style="animation: fadeIn 0.5s ease 0.1s both;">Enter the code from the host</div>
   
   <div class="input-group">
     <label>Your Name</label>
@@ -347,12 +990,12 @@
   </div>
   
   <div class="input-group">
-    <label>Room Code</label>
+    <label>Room Code (case-insensitive)</label>
     <input type="text" id="joinCode" placeholder="Enter room code" maxlength="20"/>
   </div>
   
   <button class="btn" id="joinRoomSubmit">Join Room</button>
-  <button class="btn btn-secondary" id="joinBack">Back</button>
+  <button class="btn btn-secondary" id="joinBack">Back to Lobby</button>
 </div>
 
 <!-- WAITING ROOM -->
@@ -366,6 +1009,7 @@
   <div id="playersList"></div>
   
   <button class="btn hidden" id="startGameBtn">Start Game</button>
+  <button class="btn btn-secondary" id="waitingBackBtn" style="margin-top:12px;">Leave Room</button>
 </div>
 
 <!-- GAME UI -->
@@ -376,22 +1020,27 @@
       <div class="tool-item active" data-tool="brush">
         <span class="icon">🖌️</span>
         <span class="label">Brush</span>
+        <span class="shortcut">B</span>
       </div>
       <div class="tool-item" data-tool="eraser">
         <span class="icon">🧽</span>
         <span class="label">Eraser</span>
+        <span class="shortcut">E</span>
       </div>
       <div class="tool-item" data-tool="fill">
         <span class="icon">🪣</span>
         <span class="label">Fill Bucket</span>
+        <span class="shortcut">F</span>
       </div>
       <div class="tool-item" data-tool="shape">
         <span class="icon">⬜</span>
         <span class="label">Shapes</span>
+        <span class="shortcut">S</span>
       </div>
       <div class="tool-item" data-tool="picker">
         <span class="icon">💧</span>
         <span class="label">Color Picker</span>
+        <span class="shortcut">I</span>
       </div>
     </div>
 
@@ -399,7 +1048,7 @@
       <h4>Brush Size</h4>
       <div class="slider-container">
         <input type="range" id="brushSize" min="1" max="50" value="5"/>
-        <div class="slider-value" id="brushSizeVal">5</div>
+        <div class="slider-value" id="brushSizeVal">5px</div>
       </div>
     </div>
 
@@ -415,13 +1064,13 @@
       <h4>Eraser Size</h4>
       <div class="slider-container">
         <input type="range" id="eraserSize" min="5" max="100" value="10"/>
-        <div class="slider-value" id="eraserSizeVal">10</div>
+        <div class="slider-value" id="eraserSizeVal">10px</div>
       </div>
     </div>
 
     <div class="panel-section">
       <h4>Shape Type</h4>
-      <select id="shapeSelect" style="width:100%; background:var(--surface); border:1px solid rgba(99,102,241,0.2); color:var(--text); padding:10px; border-radius:8px;">
+      <select id="shapeSelect" style="width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:10px; border-radius:8px;">
         <option value="rect">Rectangle</option>
         <option value="circle">Circle</option>
         <option value="line">Line</option>
@@ -431,16 +1080,16 @@
 
     <div class="panel-section">
       <h4>Actions</h4>
-      <button class="btn btn-small btn-secondary" id="undoBtn" style="margin-bottom:8px;">↶ Undo</button>
-      <button class="btn btn-small btn-secondary" id="redoBtn" style="margin-bottom:8px;">↷ Redo</button>
-      <button class="btn btn-small btn-secondary" id="clearBtn" style="margin-bottom:8px;">🗑️ Clear</button>
-      <button class="btn btn-small btn-secondary" id="pauseBtn">⏸️ Pause</button>
+      <button class="btn btn-small btn-secondary" id="undoBtn" style="margin-bottom:8px;">↶ Undo (Ctrl+Z)</button>
+      <button class="btn btn-small btn-secondary" id="redoBtn" style="margin-bottom:8px;">↷ Redo (Ctrl+Y)</button>
+      <button class="btn btn-small btn-secondary" id="clearBtn" style="margin-bottom:8px;">🗑️ Clear Canvas</button>
+      <button class="btn btn-small btn-secondary" id="pauseBtn">⏸️ Pause Timer</button>
     </div>
 
     <div class="panel-section">
       <h4>Color Wheel</h4>
       <div class="color-wheel-container">
-        <canvas id="colorWheelCanvas" width="200" height="200"></canvas>
+        <canvas id="colorWheelCanvas" width="240" height="240"></canvas>
       </div>
       <div class="color-preview-large" id="colorPreview" style="background:#000000;"></div>
     </div>
@@ -449,10 +1098,10 @@
   <div class="canvas-area">
     <div class="top-bar">
       <div>
-        <div style="font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px;">Time Left</div>
+        <div style="font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">Time Remaining</div>
         <div class="timer-display" id="gameTimer">2:00</div>
       </div>
-      <button class="btn btn-small" id="doneBtn">Done Drawing</button>
+      <button class="btn btn-small btn-success" id="doneBtn">✓ Done Drawing</button>
     </div>
     
     <div class="prompt-banner">
@@ -476,11 +1125,12 @@
 <div class="reveal-screen hidden" id="reveal-screen"></div>
 
 <script>
-// State management
+// ===== STATE MANAGEMENT =====
 const state = {
   mode: 'lobby', // lobby, single, multi
   room: '',
   playerName: '',
+  playerId: '',
   isHost: false,
   players: [],
   prompts: {},
@@ -492,10 +1142,13 @@ const state = {
   timerInterval: null,
   isPaused: false,
   currentPrompt: '',
-  promptAuthor: ''
+  promptAuthor: '',
+  startTime: null,
+  endTime: null,
+  strokeCount: 0
 };
 
-// Drawing state
+// ===== DRAWING STATE =====
 const drawState = {
   tool: 'brush',
   color: '#000000',
@@ -510,30 +1163,7 @@ const drawState = {
   shapeStart: null
 };
 
-const $ = id => document.getElementById(id);
-
-function showScreen(name) {
-  ['lobby', 'single-setup', 'prompt-screen', 'create-screen', 'join-screen', 'waiting-room', 'game-ui', 'reveal-screen'].forEach(id => {
-    $(id).classList.add('hidden');
-  });
-  $(name).classList.remove('hidden');
-}
-
-function showNotification(message, type = 'info') {
-  const notif = document.createElement('div');
-  notif.className = 'notification ' + type;
-  notif.textContent = message;
-  document.body.appendChild(notif);
-  setTimeout(() => notif.remove(), 3000);
-}
-
-function formatTime(seconds) {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m}:${s.toString().padStart(2, '0')}`;
-}
-
-// Auto prompts
+// ===== AUTO PROMPTS (50+) =====
 const autoPrompts = [
   "A cat wearing a space suit on the moon",
   "A dragon eating pizza in a castle",
@@ -542,52 +1172,144 @@ const autoPrompts = [
   "A penguin surfing on a wave",
   "A dinosaur riding a skateboard",
   "A monkey eating bananas in a tree",
-  "A fish flying in the sky",
+  "A fish flying in the sky with wings",
   "A bear cooking in a kitchen",
-  "A bird building a nest",
+  "A bird building a nest in a tree",
   "A turtle racing a rabbit",
-  "A snake playing guitar",
+  "A snake playing guitar on stage",
   "A frog jumping on a lily pad",
-  "A butterfly in a garden",
+  "A butterfly in a colorful garden",
   "A whale swimming in the ocean",
   "A lion sleeping under a tree",
   "An elephant playing with a ball",
-  "A giraffe eating leaves",
+  "A giraffe eating leaves from a tall tree",
   "A zebra running in the savanna",
-  "A kangaroo jumping in the desert"
+  "A kangaroo jumping in the desert",
+  "A panda eating bamboo",
+  "A koala sleeping in a eucalyptus tree",
+  "A fox hiding in the forest",
+  "A wolf howling at the moon",
+  "A deer standing in a meadow",
+  "A rabbit hopping through a field",
+  "A squirrel collecting acorns",
+  "A hedgehog rolling into a ball",
+  "A raccoon washing food in a stream",
+  "A beaver building a dam",
+  "An owl sitting on a branch at night",
+  "A parrot sitting on a pirate's shoulder",
+  "A peacock displaying its feathers",
+  "A flamingo standing on one leg",
+  "An octopus juggling balls underwater",
+  "A shark swimming in deep water",
+  "A dolphin jumping out of the water",
+  "A crab walking on the beach",
+  "A starfish on the ocean floor",
+  "A jellyfish floating in the sea",
+  "A seahorse hiding in coral",
+  "A turtle swimming in the ocean",
+  "A seal balancing a ball on its nose",
+  "A walrus resting on ice",
+  "A polar bear catching fish",
+  "A penguin sliding on ice",
+  "A camel walking in the desert",
+  "A horse galloping in a field",
+  "A cow grazing in a meadow",
+  "A pig playing in mud",
+  "A sheep in a green field",
+  "A goat climbing a mountain",
+  "A chicken crossing the road",
+  "A rooster crowing at sunrise",
+  "A duck swimming in a pond",
+  "A goose flying in formation",
+  "A swan gliding on a lake"
 ];
 
-// Navigation
+// ===== UTILITY FUNCTIONS =====
+const $ = id => document.getElementById(id);
+
+function showScreen(name) {
+  const screens = ['lobby', 'single-setup', 'prompt-screen', 'create-screen', 'join-screen', 'waiting-room', 'game-ui', 'reveal-screen'];
+  screens.forEach(id => {
+    const el = $(id);
+    if (el) el.classList.add('hidden');
+  });
+  const target = $(name);
+  if (target) target.classList.remove('hidden');
+}
+
+function showNotification(message, type = 'info') {
+  const notif = document.createElement('div');
+  notif.className = 'notification ' + type;
+  notif.textContent = message;
+  document.body.appendChild(notif);
+  
+  setTimeout(() => {
+    notif.style.animation = 'fadeInRight 0.4s ease reverse';
+    setTimeout(() => notif.remove(), 400);
+  }, 3000);
+}
+
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function generatePlayerId() {
+  return 'player_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+}
+
+// ===== NAVIGATION =====
 $('singlePlayerBtn').addEventListener('click', () => showScreen('single-setup'));
 $('createRoomBtn').addEventListener('click', () => showScreen('create-screen'));
 $('joinRoomBtn').addEventListener('click', () => showScreen('join-screen'));
 $('soloBackBtn').addEventListener('click', () => showScreen('lobby'));
 $('createBack').addEventListener('click', () => showScreen('lobby'));
 $('joinBack').addEventListener('click', () => showScreen('lobby'));
+$('promptBackBtn').addEventListener('click', () => showScreen('single-setup'));
+$('waitingBackBtn').addEventListener('click', () => showScreen('lobby'));
 
-// Time sliders
+// ===== TIME SLIDERS =====
 $('soloTimeSlider').addEventListener('input', e => {
-  $('soloTimeValue').textContent = formatTime(parseInt(e.target.value));
-});
-$('multiTimeSlider').addEventListener('input', e => {
-  $('multiTimeValue').textContent = formatTime(parseInt(e.target.value));
+  const value = parseInt(e.target.value);
+  $('soloTimeValue').textContent = formatTime(value);
 });
 
-// Single player start
+$('multiTimeSlider').addEventListener('input', e => {
+  const value = parseInt(e.target.value);
+  $('multiTimeValue').textContent = formatTime(value);
+});
+
+// ===== SINGLE PLAYER START =====
 $('startSoloBtn').addEventListener('click', () => {
   state.mode = 'single';
   state.drawingTime = parseInt($('soloTimeSlider').value);
+  state.playerId = generatePlayerId();
   showScreen('prompt-screen');
 });
 
-// Auto prompt
+// ===== AUTO PROMPT =====
 $('autoPromptBtn').addEventListener('click', () => {
   const prompt = autoPrompts[Math.floor(Math.random() * autoPrompts.length)];
   $('promptInput').value = prompt;
   $('charCount').textContent = prompt.length;
+  updateCharCounter();
 });
 
-// Confirm prompt
+// ===== UPDATE CHAR COUNTER =====
+function updateCharCounter() {
+  const len = $('promptInput').value.length;
+  $('charCount').textContent = len;
+  const counter = $('charCount').parentElement;
+  counter.classList.remove('warning', 'danger');
+  if (len >= 250) {
+    counter.classList.add('danger');
+  } else if (len >= 200) {
+    counter.classList.add('warning');
+  }
+}
+
+// ===== CONFIRM PROMPT =====
 $('confirmPromptBtn').addEventListener('click', () => {
   const prompt = $('promptInput').value.trim();
   if (!prompt) {
@@ -595,11 +1317,11 @@ $('confirmPromptBtn').addEventListener('click', () => {
     return;
   }
   state.currentPrompt = prompt;
-  state.promptAuthor = 'You';
+  state.promptAuthor = state.playerName || 'You';
   startDrawingPhase();
 });
 
-// Generate code
+// ===== GENERATE CODE =====
 $('generateCodeBtn').addEventListener('click', () => {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
   let code = '';
@@ -609,45 +1331,62 @@ $('generateCodeBtn').addEventListener('click', () => {
   $('createCode').value = code;
 });
 
-// Create room
+// ===== CREATE ROOM =====
 $('createRoomSubmit').addEventListener('click', () => {
   const name = $('createName').value.trim();
   const code = $('createCode').value.trim().toUpperCase();
   
-  if (!name) return showNotification('Please enter your name', 'error');
-  if (!code) return showNotification('Please enter a room code', 'error');
+  if (!name) {
+    showNotification('Please enter your name', 'error');
+    return;
+  }
+  
+  if (!code) {
+    showNotification('Please enter a room code', 'error');
+    return;
+  }
   
   state.mode = 'multi';
   state.playerName = name;
+  state.playerId = generatePlayerId();
   state.room = code;
   state.isHost = true;
   state.drawingTime = parseInt($('multiTimeSlider').value);
-  state.players = [{ id: 'host', name: name }];
+  state.players = [{ id: state.playerId, name: name, isHost: true }];
   
   showScreen('waiting-room');
   updateWaitingRoom();
-  showNotification('Room created!', 'success');
+  showNotification('Room created successfully!', 'success');
 });
 
-// Join room
+// ===== JOIN ROOM =====
 $('joinRoomSubmit').addEventListener('click', () => {
   const name = $('joinName').value.trim();
   const code = $('joinCode').value.trim().toUpperCase();
   
-  if (!name) return showNotification('Please enter your name', 'error');
-  if (!code) return showNotification('Please enter a room code', 'error');
+  if (!name) {
+    showNotification('Please enter your name', 'error');
+    return;
+  }
+  
+  if (!code) {
+    showNotification('Please enter a room code', 'error');
+    return;
+  }
   
   state.mode = 'multi';
   state.playerName = name;
+  state.playerId = generatePlayerId();
   state.room = code;
   state.isHost = false;
-  state.players = [{ id: 'player_' + Date.now(), name: name }];
+  state.players = [{ id: state.playerId, name: name, isHost: false }];
   
   showScreen('waiting-room');
   updateWaitingRoom();
-  showNotification('Joined room!', 'success');
+  showNotification('Joined room successfully!', 'success');
 });
 
+// ===== UPDATE WAITING ROOM =====
 function updateWaitingRoom() {
   $('roomCodeDisplay').textContent = state.room;
   $('playerCount').textContent = state.players.length;
@@ -656,57 +1395,88 @@ function updateWaitingRoom() {
   list.innerHTML = state.players.map(p => `
     <div class="player-item">
       <div class="player-avatar">${p.name[0].toUpperCase()}</div>
-      <div class="player-name">${p.name} ${p.id === 'host' ? '(Host)' : ''}</div>
+      <div class="player-name">${p.name} ${p.isHost ? '(Host)' : ''} ${p.id === state.playerId ? '(You)' : ''}</div>
     </div>
   `).join('');
   
   if (state.isHost) {
     $('startGameBtn').classList.remove('hidden');
+  } else {
+    $('startGameBtn').classList.add('hidden');
   }
 }
 
-// Start game
+// ===== START GAME =====
 $('startGameBtn').addEventListener('click', () => {
   showScreen('prompt-screen');
 });
 
-// Canvas setup
+// ===== CANVAS SETUP =====
 const canvas = $('drawCanvas');
 const ctx = canvas.getContext('2d');
 
 function resizeCanvas() {
   const container = $('canvasContainer');
   const rect = container.getBoundingClientRect();
+  
+  // Save current drawing
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = canvas.width;
+  tempCanvas.height = canvas.height;
+  const tempCtx = tempCanvas.getContext('2d');
+  tempCtx.drawImage(canvas, 0, 0);
+  
+  // Resize canvas
   canvas.width = rect.width;
   canvas.height = rect.height;
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  // Restore drawing scaled
+  if (tempCanvas.width > 0 && tempCanvas.height > 0) {
+    ctx.drawImage(tempCanvas, 0, 0, tempCanvas.width, tempCanvas.height, 0, 0, canvas.width, canvas.height);
+  } else {
+    // Initialize with white background
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  
   saveState();
 }
 
 window.addEventListener('resize', () => {
-  if (state.mode !== 'lobby') resizeCanvas();
+  if (!$('game-ui').classList.contains('hidden')) {
+    resizeCanvas();
+  }
 });
 
-// Drawing phase
+// ===== DRAWING PHASE =====
 function startDrawingPhase() {
   showScreen('game-ui');
-  setTimeout(resizeCanvas, 100);
+  setTimeout(() => {
+    resizeCanvas();
+    initColorWheel();
+  }, 100);
   
   $('activePrompt').textContent = state.currentPrompt;
   $('promptAuthor').textContent = state.promptAuthor;
   
   state.timeLeft = state.drawingTime;
+  state.startTime = Date.now();
+  state.strokeCount = 0;
+  state.isPaused = false;
+  
   updateTimerDisplay();
   startTimer();
 }
 
+// ===== TIMER =====
 function startTimer() {
   if (state.timerInterval) clearInterval(state.timerInterval);
+  
   state.timerInterval = setInterval(() => {
     if (!state.isPaused) {
       state.timeLeft--;
       updateTimerDisplay();
+      
       if (state.timeLeft <= 0) {
         clearInterval(state.timerInterval);
         finishDrawing();
@@ -718,13 +1488,19 @@ function startTimer() {
 function updateTimerDisplay() {
   const display = $('gameTimer');
   display.textContent = formatTime(state.timeLeft);
+  
   display.classList.remove('warning', 'danger');
-  if (state.timeLeft <= 10) display.classList.add('danger');
-  else if (state.timeLeft <= 30) display.classList.add('warning');
+  if (state.timeLeft <= 10) {
+    display.classList.add('danger');
+  } else if (state.timeLeft <= 30) {
+    display.classList.add('warning');
+  }
 }
 
 function finishDrawing() {
-  showNotification('Time\'s up!', 'success');
+  state.endTime = Date.now();
+  showNotification('Time\'s up! Great work!', 'success');
+  
   setTimeout(() => {
     showReveal();
   }, 2000);
@@ -732,38 +1508,70 @@ function finishDrawing() {
 
 $('doneBtn').addEventListener('click', finishDrawing);
 
-// Pause
+// ===== PAUSE =====
 $('pauseBtn').addEventListener('click', () => {
   state.isPaused = !state.isPaused;
   $('pauseOverlay').classList.toggle('hidden', !state.isPaused);
-  $('pauseBtn').textContent = state.isPaused ? '▶️ Resume' : '⏸️ Pause';
+  $('pauseBtn').textContent = state.isPaused ? '▶️ Resume Timer' : '⏸️ Pause Timer';
+  
+  if (state.isPaused) {
+    showNotification('Timer paused', 'warning');
+  } else {
+    showNotification('Timer resumed', 'success');
+  }
 });
 
-// Reveal
+// ===== REVEAL =====
 function showReveal() {
   showScreen('reveal-screen');
+  
   const dataUrl = canvas.toDataURL('image/png');
+  const timeTaken = Math.floor((state.endTime - state.startTime) / 1000);
   
   $('reveal-screen').innerHTML = `
-    <h2 style="text-align:center; margin-bottom:24px;">🎨 Your Drawing 🎨</h2>
+    <div class="reveal-header">
+      <h2>🎨 Your Masterpiece 🎨</h2>
+      <p style="color:var(--text-dim); font-size:18px;">Here's what you created!</p>
+    </div>
+    
     <div class="reveal-card">
       <img class="reveal-image" src="${dataUrl}" alt="Your drawing"/>
-      <h3 style="margin-bottom:8px;">Prompt: "${state.currentPrompt}"</h3>
-      <p style="color:var(--text-dim);">by ${state.promptAuthor}</p>
+      
+      <h3 style="margin-bottom:8px; font-size:24px;">Prompt: "${state.currentPrompt}"</h3>
+      <p style="color:var(--text-dim); margin-bottom:16px;">by ${state.promptAuthor}</p>
+      
+      <div class="reveal-stats">
+        <div class="stat-box">
+          <div class="value">${formatTime(timeTaken)}</div>
+          <div class="label">Time Taken</div>
+        </div>
+        <div class="stat-box">
+          <div class="value">${state.strokeCount}</div>
+          <div class="label">Strokes</div>
+        </div>
+        <div class="stat-box">
+          <div class="value">${drawState.undoStack.length}</div>
+          <div class="label">Undo Actions</div>
+        </div>
+      </div>
     </div>
-    <button class="btn" onclick="location.reload()">Back to Lobby</button>
-    <button class="btn btn-secondary" onclick="downloadDrawing('${dataUrl}')">Download Drawing</button>
+    
+    <div style="display:flex; gap:12px; margin-top:24px;">
+      <button class="btn" onclick="location.reload()">Back to Lobby</button>
+      <button class="btn btn-secondary" onclick="downloadDrawing('${dataUrl}')">⬇️ Download Drawing</button>
+    </div>
   `;
 }
 
 function downloadDrawing(dataUrl) {
   const link = document.createElement('a');
-  link.download = 'artchain_drawing.png';
+  link.download = 'artchain_drawing_' + Date.now() + '.png';
   link.href = dataUrl;
   link.click();
+  showNotification('Drawing downloaded!', 'success');
 }
 
-// Drawing tools
+// ===== DRAWING TOOLS =====
 document.querySelectorAll('.tool-item').forEach(item => {
   item.addEventListener('click', () => {
     document.querySelectorAll('.tool-item').forEach(i => i.classList.remove('active'));
@@ -772,10 +1580,37 @@ document.querySelectorAll('.tool-item').forEach(item => {
   });
 });
 
-// Sliders
+// ===== KEYBOARD SHORTCUTS =====
+document.addEventListener('keydown', e => {
+  if ($('game-ui').classList.contains('hidden')) return;
+  
+  // Tool shortcuts
+  if (e.key === 'b' || e.key === 'B') {
+    document.querySelector('[data-tool="brush"]').click();
+  } else if (e.key === 'e' || e.key === 'E') {
+    document.querySelector('[data-tool="eraser"]').click();
+  } else if (e.key === 'f' || e.key === 'F') {
+    document.querySelector('[data-tool="fill"]').click();
+  } else if (e.key === 's' || e.key === 'S') {
+    document.querySelector('[data-tool="shape"]').click();
+  } else if (e.key === 'i' || e.key === 'I') {
+    document.querySelector('[data-tool="picker"]').click();
+  }
+  
+  // Undo/Redo
+  if (e.ctrlKey && e.key === 'z') {
+    e.preventDefault();
+    $('undoBtn').click();
+  } else if (e.ctrlKey && e.key === 'y') {
+    e.preventDefault();
+    $('redoBtn').click();
+  }
+});
+
+// ===== SLIDERS =====
 $('brushSize').addEventListener('input', e => {
   drawState.brushSize = parseInt(e.target.value);
-  $('brushSizeVal').textContent = drawState.brushSize;
+  $('brushSizeVal').textContent = drawState.brushSize + 'px';
 });
 
 $('transparency').addEventListener('input', e => {
@@ -785,10 +1620,10 @@ $('transparency').addEventListener('input', e => {
 
 $('eraserSize').addEventListener('input', e => {
   drawState.eraserSize = parseInt(e.target.value);
-  $('eraserSizeVal').textContent = drawState.eraserSize;
+  $('eraserSizeVal').textContent = drawState.eraserSize + 'px';
 });
 
-// Actions
+// ===== ACTIONS =====
 $('undoBtn').addEventListener('click', () => {
   if (drawState.undoStack.length > 1) {
     drawState.redoStack.push(drawState.undoStack.pop());
@@ -798,6 +1633,7 @@ $('undoBtn').addEventListener('click', () => {
       ctx.drawImage(img, 0, 0);
     };
     img.src = drawState.undoStack[drawState.undoStack.length - 1];
+    showNotification('Undo', 'info');
   }
 });
 
@@ -811,25 +1647,35 @@ $('redoBtn').addEventListener('click', () => {
       ctx.drawImage(img, 0, 0);
     };
     img.src = state;
+    showNotification('Redo', 'info');
   }
 });
 
 $('clearBtn').addEventListener('click', () => {
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  saveState();
+  if (confirm('Are you sure you want to clear the canvas?')) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    saveState();
+    showNotification('Canvas cleared', 'warning');
+  }
 });
 
-// Drawing logic
+// ===== DRAWING LOGIC =====
 function getPos(e) {
   const rect = canvas.getBoundingClientRect();
   const clientX = e.touches ? e.touches[0].clientX : e.clientX;
   const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  return { x: clientX - rect.left, y: clientY - rect.top };
+  return {
+    x: (clientX - rect.left) * (canvas.width / rect.width),
+    y: (clientY - rect.top) * (canvas.height / rect.height)
+  };
 }
 
 canvas.addEventListener('mousedown', startDraw);
-canvas.addEventListener('touchstart', e => { e.preventDefault(); startDraw(e); }, {passive: false});
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  startDraw(e);
+}, {passive: false});
 
 function startDraw(e) {
   const pos = getPos(e);
@@ -842,6 +1688,7 @@ function startDraw(e) {
   if (drawState.tool === 'fill') {
     floodFill(Math.floor(pos.x), Math.floor(pos.y), drawState.color);
     saveState();
+    state.strokeCount++;
     return;
   }
   
@@ -853,10 +1700,14 @@ function startDraw(e) {
   drawState.isDrawing = true;
   drawState.lastX = pos.x;
   drawState.lastY = pos.y;
+  state.strokeCount++;
 }
 
 document.addEventListener('mousemove', draw);
-document.addEventListener('touchmove', e => { e.preventDefault(); draw(e); }, {passive: false});
+document.addEventListener('touchmove', e => {
+  e.preventDefault();
+  draw(e);
+}, {passive: false});
 
 function draw(e) {
   if (!drawState.isDrawing && !drawState.shapeStart) return;
@@ -864,6 +1715,7 @@ function draw(e) {
   const pos = getPos(e);
   
   if (drawState.shapeStart) {
+    // Preview shape
     const tempCanvas = document.createElement('canvas');
     tempCanvas.width = canvas.width;
     tempCanvas.height = canvas.height;
@@ -917,6 +1769,7 @@ function endDraw(e) {
     drawShape(ctx, drawState.shapeStart.x, drawState.shapeStart.y, pos.x, pos.y);
     drawState.shapeStart = null;
     saveState();
+    state.strokeCount++;
     return;
   }
   
@@ -959,6 +1812,7 @@ function pickColor(x, y) {
   const pixel = ctx.getImageData(x, y, 1, 1).data;
   drawState.color = `rgb(${pixel[0]}, ${pixel[1]}, ${pixel[2]})`;
   $('colorPreview').style.background = drawState.color;
+  showNotification('Color picked!', 'success');
 }
 
 function floodFill(startX, startY, fillColor) {
@@ -1009,21 +1863,26 @@ function hexToRgb(hex) {
   } : { r: 0, g: 0, b: 0 };
 }
 
+function rgbToHex(r, g, b) {
+  return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
 function saveState() {
   drawState.undoStack.push(canvas.toDataURL());
   if (drawState.undoStack.length > 50) drawState.undoStack.shift();
   drawState.redoStack = [];
 }
 
-// Color wheel
-const colorWheelCanvas = $('colorWheelCanvas');
-const colorWheelCtx = colorWheelCanvas.getContext('2d');
-
-function drawColorWheel() {
+// ===== COLOR WHEEL =====
+function initColorWheel() {
+  const colorWheelCanvas = $('colorWheelCanvas');
+  const colorWheelCtx = colorWheelCanvas.getContext('2d');
+  
   const centerX = colorWheelCanvas.width / 2;
   const centerY = colorWheelCanvas.height / 2;
   const radius = Math.min(centerX, centerY) - 10;
   
+  // Draw color wheel
   for (let angle = 0; angle < 360; angle++) {
     const startAngle = (angle - 1) * Math.PI / 180;
     const endAngle = (angle + 1) * Math.PI / 180;
@@ -1039,21 +1898,19 @@ function drawColorWheel() {
     colorWheelCtx.fillStyle = gradient;
     colorWheelCtx.fill();
   }
+  
+  colorWheelCanvas.addEventListener('click', e => {
+    const rect = colorWheelCanvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (colorWheelCanvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (colorWheelCanvas.height / rect.height);
+    
+    const pixel = colorWheelCtx.getImageData(x, y, 1, 1).data;
+    drawState.color = rgbToHex(pixel[0], pixel[1], pixel[2]);
+    $('colorPreview').style.background = drawState.color;
+  });
 }
 
-drawColorWheel();
-
-colorWheelCanvas.addEventListener('click', e => {
-  const rect = colorWheelCanvas.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
-  
-  const pixel = colorWheelCtx.getImageData(x, y, 1, 1).data;
-  drawState.color = `rgb(${pixel[0]}, ${pixel[1]}, ${pixel[2]})`;
-  $('colorPreview').style.background = drawState.color;
-});
-
-// Brush cursor
+// ===== BRUSH CURSOR =====
 const brushCursor = $('brushCursor');
 
 canvas.addEventListener('mousemove', e => {
@@ -1069,11 +1926,10 @@ canvas.addEventListener('mouseleave', () => {
   brushCursor.style.display = 'none';
 });
 
-// Prompt input
-$('promptInput').addEventListener('input', e => {
-  $('charCount').textContent = e.target.value.length;
-});
+// ===== PROMPT INPUT =====
+$('promptInput').addEventListener('input', updateCharCounter);
 
+// ===== INITIALIZE =====
 showScreen('lobby');
 </script>
 </body>

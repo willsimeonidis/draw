@@ -669,6 +669,7 @@ body::before {
     <h1 class="brand-title" style="font-size: 2.5rem; margin-bottom: 16px;">Session Complete</h1>
     <p class="section-desc">Review the collaborative artwork</p>
     <button class="btn btn-primary" onclick="app.returnToLobby()" style="width: auto; margin: 0 auto;">Return to Lobby</button>
+    <button class="btn btn-primary hidden" id="btn-replay" onclick="app.replayGame()" style="width: auto; margin: 16px auto 0; background: #3b82f6;">🔄 Replay Game</button>
   </div>
   <div class="reveal-grid" id="revealGrid"></div>
 </div>
@@ -691,7 +692,7 @@ const CONFIG = {
   MAX_UNDO: 50,
   PROMPT_TIME: 30,
   DEFAULT_DRAW_TIME: 60,
-  IMAGE_QUALITY: 0.4,
+  IMAGE_QUALITY: 1.0,
   EASY_PROMPTS: [
     "A red apple on a green hill",
     "A cup of water with a straw",
@@ -876,6 +877,8 @@ const app = {
         this.navigate('view-game');
         const finishBtn = document.getElementById('btn-finish');
         if (finishBtn) finishBtn.style.display = state.mode === 'multi' ? 'none' : 'flex';
+        const replayBtn = document.getElementById('btn-replay');
+        if (replayBtn) replayBtn.classList.add('hidden');
         setTimeout(() => {
           resizeCanvas();
           this.updatePromptBanner();
@@ -915,7 +918,8 @@ const app = {
     db.ref('rooms/' + state.roomCode).update({
       phase: 'PROMPT',
       phaseEndTime: endTime,
-      prompts: {}
+      prompts: {},
+      drawings: {}
     });
   },
 
@@ -1024,13 +1028,15 @@ const app = {
 
   finishDrawing(forced = false) {
     if (state.timerInterval) clearInterval(state.timerInterval);
-    const dataUrl = canvas.toDataURL('image/jpeg', CONFIG.IMAGE_QUALITY);
-    state.drawings[state.playerId] = dataUrl;
+    const dataUrl = canvas.toDataURL('image/png', CONFIG.IMAGE_QUALITY);
+    
     if (state.mode === 'solo') {
+      state.drawings[state.playerId] = dataUrl;
       state.phase = 'REVEAL';
       this.showReveal();
     } else {
-      db.ref('rooms/' + state.roomCode + '/drawings/' + state.playerId).set(dataUrl);
+      // Store drawing by TARGET's ID (whose prompt we drew for)
+      db.ref('rooms/' + state.roomCode + '/drawings/' + state.myTargetId).set(dataUrl);
       if (state.isHost) this.checkHostPhaseCompletion();
       else this.notify('Drawing submitted!', 'success');
     }
@@ -1054,6 +1060,27 @@ const app = {
         '</div>';
       grid.appendChild(card);
     });
+    
+    const replayBtn = document.getElementById('btn-replay');
+    if (replayBtn) {
+      if (state.isHost) {
+        replayBtn.classList.remove('hidden');
+      } else {
+        replayBtn.classList.add('hidden');
+      }
+    }
+  },
+
+  replayGame() {
+    if (!state.isHost) return;
+    const endTime = Date.now() + CONFIG.PROMPT_TIME * 1000;
+    db.ref('rooms/' + state.roomCode).update({
+      phase: 'PROMPT',
+      phaseEndTime: endTime,
+      prompts: {},
+      drawings: {}
+    });
+    this.notify('Game restarted!', 'success');
   },
 
   setTool(tool) {

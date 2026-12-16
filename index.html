@@ -856,15 +856,22 @@ const app = {
   },
 
   startSolo() {
-    state.mode = 'solo';
-    state.playerName = 'You';
-    state.players = [{ id: state.playerId, name: 'You' }];
-    state.myTargetId = state.playerId;
-    state.noTimer = document.getElementById('noTimerCheck').checked;
-    
-    this.navigate('view-prompt');
-    document.getElementById('promptTimer').textContent = state.noTimer ? '∞' : this.formatTime(CONFIG.PROMPT_TIME);
-  },
+  state.mode = 'solo';
+  state.playerName = 'You';
+  state.players = [{ id: state.playerId, name: 'You' }];
+  state.myTargetId = state.playerId;
+  state.noTimer = document.getElementById('noTimerCheck').checked;
+  
+  this.navigate('view-prompt');
+  document.getElementById('promptTimer').textContent = state.noTimer ? '∞' : this.formatTime(CONFIG.PROMPT_TIME);
+  
+  // Ensure submit button is visible for solo mode
+  const finishBtn = document.getElementById('btn-finish');
+  if (finishBtn) {
+    finishBtn.style.display = 'flex';
+    finishBtn.style.visibility = 'visible';
+  }
+}
 
   createRoom() {
     const name = document.getElementById('createName').value.trim() || 'Host';
@@ -1038,19 +1045,24 @@ const app = {
     state.prompts[state.playerId] = text;
     
     if (state.mode === 'solo') {
-      state.phase = 'DRAW';
-      state.phaseEndTime = Date.now() + (state.noTimer ? 999999999 : state.drawingTime * 1000);
-      this.navigate('view-game');
-      
-      const finishBtn = document.getElementById('btn-finish');
-      if (finishBtn) finishBtn.style.display = 'flex';
+  state.phase = 'DRAW';
+  state.phaseEndTime = Date.now() + (state.noTimer ? 999999999 : state.drawingTime * 1000);
+  this.navigate('view-game');
+  
+  // Explicitly show submit button in solo mode
+  const finishBtn = document.getElementById('btn-finish');
+  if (finishBtn) {
+    finishBtn.style.display = 'flex';
+    finishBtn.style.visibility = 'visible';
+    finishBtn.style.opacity = '1';
+  }
 
-      setTimeout(() => {
-        resizeCanvas();
-        this.updatePromptBanner(); // Ensures prompt shows up correctly in solo
-        this.startPhaseTimer();
-      }, 100);
-    } else {
+  setTimeout(() => {
+    resizeCanvas();
+    this.updatePromptBanner();
+    this.startPhaseTimer();
+  }, 100);
+} else {
       db.ref('rooms/' + state.roomCode + '/prompts/' + state.playerId).set(text);
       if (state.isHost) this.checkHostPhaseCompletion();
       else this.notify('Prompt submitted', 'success');

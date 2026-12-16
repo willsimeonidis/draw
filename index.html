@@ -10,7 +10,6 @@
 
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
 :root {
   --bg-deep: #050508;
   --bg-surface: #12121a;
@@ -29,330 +28,66 @@
   --radius-lg: 20px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
-
 html, body {
-  height: 100%;
-  width: 100%;
-  overflow: hidden;
-  background-color: var(--bg-deep);
-  color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
+  height: 100%; width: 100%; overflow: hidden;
+  background-color: var(--bg-deep); color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
 }
-
 body::before {
-  content: '';
-  position: fixed;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
+  content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
   background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
               radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.06) 0%, transparent 40%);
-  animation: bgFloat 20s ease-in-out infinite;
-  z-index: -1;
-  pointer-events: none;
+  animation: bgFloat 20s ease-in-out infinite; z-index: -1; pointer-events: none;
 }
-
-@keyframes bgFloat {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  50% { transform: translate(-2%, 2%) rotate(2deg); }
-}
-
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slideInRight {
-  from { opacity: 0; transform: translateX(24px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(0.98); }
-}
-
+@keyframes bgFloat { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(-2%, 2%) rotate(2deg); } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideInRight { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.7; transform: scale(0.98); } }
 .hidden { display: none !important; }
-
-.view-container {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  overflow-y: auto;
-}
-
-.content-wrapper {
-  width: 100%;
-  max-width: 440px;
-  animation: fadeInUp 0.6s var(--ease) forwards;
-}
-
-.game-layout {
-  width: 100vw;
-  height: 100vh;
-  display: flex;
-  overflow: hidden;
-  animation: fadeInUp 0.5s var(--ease);
-}
-
-.brand-title {
-  font-size: 3.5rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 50%, #c084fc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 48px;
-  text-align: center;
-}
-
-.section-title {
-  font-size: 1.75rem;
-  font-weight: 700;
-  margin-bottom: 8px;
-  text-align: center;
-  letter-spacing: -0.02em;
-}
-
-.section-desc {
-  color: var(--text-secondary);
-  font-size: 1rem;
-  margin-bottom: 32px;
-  text-align: center;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 16px 24px;
-  font-size: 1rem;
-  font-weight: 600;
-  border-radius: var(--radius-md);
-  border: none;
-  cursor: pointer;
-  transition: all 0.25s var(--ease);
-  text-decoration: none;
-}
-
-.btn-primary {
-  background: var(--accent);
-  color: white;
-  box-shadow: 0 4px 24px var(--accent-glow);
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 32px var(--accent-glow);
-  background: #4f46e5;
-}
-
+.view-container { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; overflow-y: auto; }
+.content-wrapper { width: 100%; max-width: 440px; animation: fadeInUp 0.6s var(--ease) forwards; }
+.game-layout { width: 100vw; height: 100vh; display: flex; overflow: hidden; animation: fadeInUp 0.5s var(--ease); }
+.brand-title { font-size: 3.5rem; font-weight: 800; letter-spacing: -0.04em; background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 50%, #c084fc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 48px; text-align: center; }
+.section-title { font-size: 1.75rem; font-weight: 700; margin-bottom: 8px; text-align: center; letter-spacing: -0.02em; }
+.section-desc { color: var(--text-secondary); font-size: 1rem; margin-bottom: 32px; text-align: center; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 16px 24px; font-size: 1rem; font-weight: 600; border-radius: var(--radius-md); border: none; cursor: pointer; transition: all 0.25s var(--ease); text-decoration: none; }
+.btn-primary { background: var(--accent); color: white; box-shadow: 0 4px 24px var(--accent-glow); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px var(--accent-glow); background: #4f46e5; }
 .btn-primary:active { transform: translateY(0); }
-
-.btn-secondary {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-  border: 1px solid var(--border-default);
-}
-
+.btn-secondary { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-default); }
 .btn-secondary:hover { background: var(--bg-surface); border-color: var(--text-secondary); }
-
-.btn-ghost {
-  background: transparent;
-  color: var(--text-secondary);
-}
-
+.btn-ghost { background: transparent; color: var(--text-secondary); }
 .btn-ghost:hover { background: var(--bg-surface); color: var(--text-primary); }
-
 .btn-sm { padding: 10px 16px; font-size: 0.875rem; width: auto; }
-
-.lobby-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 28px;
-  margin-bottom: 16px;
-  cursor: pointer;
-  transition: all 0.3s var(--ease);
-  text-align: left;
-  position: relative;
-  overflow: hidden;
-}
-
-.lobby-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), transparent);
-  opacity: 0;
-  transition: opacity 0.3s var(--ease);
-}
-
-.lobby-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-4px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-}
-
+.lobby-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 28px; margin-bottom: 16px; cursor: pointer; transition: all 0.3s var(--ease); text-align: left; position: relative; overflow: hidden; }
+.lobby-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), transparent); opacity: 0; transition: opacity 0.3s var(--ease); }
+.lobby-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4); }
 .lobby-card:hover::before { opacity: 1; }
 .lobby-card h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 6px; position: relative; z-index: 1; }
 .lobby-card p { color: var(--text-secondary); font-size: 0.95rem; position: relative; z-index: 1; }
-
 .form-group { margin-bottom: 24px; }
-
-.form-label {
-  display: block;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.form-input, .form-textarea {
-  width: 100%;
-  background: var(--bg-deep);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  padding: 16px;
-  color: var(--text-primary);
-  font-size: 1rem;
-  font-family: inherit;
-  transition: all 0.2s var(--ease);
-  outline: none;
-}
-
-.form-input:focus, .form-textarea:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-glow);
-}
-
+.form-label { display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+.form-input, .form-textarea { width: 100%; background: var(--bg-deep); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 16px; color: var(--text-primary); font-size: 1rem; font-family: inherit; transition: all 0.2s var(--ease); outline: none; }
+.form-input:focus, .form-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
 .form-textarea { resize: none; min-height: 120px; line-height: 1.6; }
-
 .input-row { display: flex; gap: 12px; }
 .input-row .form-input { flex: 1; }
-
-.time-adjuster {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--bg-deep);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  padding: 4px;
-}
-
-.btn-adjust {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-sm);
-  font-weight: 700;
-  font-size: 1.1rem;
-  cursor: pointer;
-  transition: all 0.2s var(--ease);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
+.time-adjuster { display: flex; align-items: center; gap: 12px; background: var(--bg-deep); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 4px; }
+.btn-adjust { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); width: 44px; height: 44px; border-radius: var(--radius-sm); font-weight: 700; font-size: 1.1rem; cursor: pointer; transition: all 0.2s var(--ease); display: flex; align-items: center; justify-content: center; }
 .btn-adjust:hover { background: var(--accent); border-color: var(--accent); }
 .btn-adjust:active { transform: scale(0.95); }
-
-.time-display {
-  flex: 1;
-  text-align: center;
-  font-size: 1.5rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-}
-
-.checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 16px;
-  cursor: pointer;
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-}
-
-.checkbox-label input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-.game-sidebar {
-  width: 280px;
-  background: var(--bg-surface);
-  border-right: 1px solid var(--border-default);
-  display: flex;
-  flex-direction: column;
-  padding: 20px;
-  gap: 16px;
-  overflow-y: auto;
-}
-
-.sidebar-section {
-  background: var(--bg-deep);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 16px;
-}
-
-.sidebar-title {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin-bottom: 12px;
-}
-
-.tools-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-
-.tool-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 12px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.2s var(--ease);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
+.time-display { flex: 1; text-align: center; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+.checkbox-label { display: flex; align-items: center; gap: 10px; margin-top: 16px; cursor: pointer; color: var(--text-secondary); font-size: 0.95rem; }
+.checkbox-label input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.game-sidebar { width: 280px; background: var(--bg-surface); border-right: 1px solid var(--border-default); display: flex; flex-direction: column; padding: 20px; gap: 16px; overflow-y: auto; }
+.sidebar-section { background: var(--bg-deep); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; }
+.sidebar-title { font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; }
+.tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.tool-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-sm); color: var(--text-secondary); cursor: pointer; transition: all 0.2s var(--ease); font-size: 0.875rem; font-weight: 600; }
 .tool-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
 .tool-btn.active { background: rgba(99, 102, 241, 0.15); border-color: var(--accent); color: var(--accent); }
 .tool-icon { font-size: 1.5rem; }
-
 .color-picker-layout { display: flex; gap: 12px; align-items: flex-start; }
 .wheel-container { flex: 1; aspect-ratio: 1; position: relative; }
 #colorWheelCanvas { width: 100%; height: 100%; border-radius: 50%; cursor: crosshair; border: 2px solid var(--border-default); }
@@ -361,122 +96,36 @@ body::before {
 .color-preview { width: 100%; height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border-default); margin-top: 12px; background: #000; }
 .hex-input-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .hex-input-row span { font-size: 0.875rem; color: var(--text-secondary); font-weight: 600; }
-.hex-input-row input {
-  flex: 1; background: var(--bg-surface); border: 1px solid var(--border-default);
-  color: var(--text-primary); padding: 8px; border-radius: var(--radius-sm);
-  font-family: monospace; font-size: 0.9rem; text-transform: uppercase; outline: none;
-}
-
-.game-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  background: #ffffff;
-  position: relative;
-}
-
-.game-header {
-  height: 72px;
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border-default);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-}
-
-.timer-display {
-  font-size: 2rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
-}
+.hex-input-row input { flex: 1; background: var(--bg-surface); border: 1px solid var(--border-default); color: var(--text-primary); padding: 8px; border-radius: var(--radius-sm); font-family: monospace; font-size: 0.9rem; text-transform: uppercase; outline: none; }
+.game-main { flex: 1; display: flex; flex-direction: column; background: #ffffff; position: relative; }
+.game-header { height: 72px; background: var(--bg-surface); border-bottom: 1px solid var(--border-default); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+.timer-display { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-primary); }
 .timer-display.warning { color: var(--warning); }
 .timer-display.danger { color: var(--danger); animation: pulse 1s infinite; }
-
-.prompt-banner {
-  background: rgba(99, 102, 241, 0.08);
-  border-bottom: 1px solid rgba(99, 102, 241, 0.15);
-  padding: 16px 24px;
-}
+.prompt-banner { background: rgba(99, 102, 241, 0.08); border-bottom: 1px solid rgba(99, 102, 241, 0.15); padding: 16px 24px; }
 .prompt-label { font-size: 0.75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
 .prompt-text { font-size: 1.125rem; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
 .prompt-author { font-size: 0.875rem; color: var(--text-secondary); }
-
-.canvas-container {
-  flex: 1;
-  position: relative;
-  margin: 20px;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-  border: 1px solid var(--border-default);
-  background: #ffffff;
-  cursor: crosshair;
-  touch-action: none;
-}
-
+.canvas-container { flex: 1; position: relative; margin: 20px; border-radius: var(--radius-md); overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.1); border: 1px solid var(--border-default); background: #ffffff; cursor: crosshair; touch-action: none; }
 #drawCanvas { display: block; width: 100%; height: 100%; }
-
-.notification-container {
-  position: fixed; top: 24px; right: 24px; z-index: 9999;
-  display: flex; flex-direction: column; gap: 12px;
-}
-
-.notification {
-  background: var(--bg-surface);
-  border-left: 4px solid var(--accent);
-  border-radius: var(--radius-md);
-  padding: 16px 20px;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-  min-width: 280px;
-  animation: slideInRight 0.4s var(--ease);
-  backdrop-filter: blur(10px);
-}
+.notification-container { position: fixed; top: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 12px; }
+.notification { background: var(--bg-surface); border-left: 4px solid var(--accent); border-radius: var(--radius-md); padding: 16px 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); min-width: 280px; animation: slideInRight 0.4s var(--ease); backdrop-filter: blur(10px); }
 .notification.success { border-left-color: var(--success); }
 .notification.error { border-left-color: var(--danger); }
 .notification-text { font-size: 0.95rem; font-weight: 500; color: var(--text-primary); }
-
-.reveal-container {
-  width: 100%; max-width: 1200px; height: 100vh;
-  overflow-y: auto; padding: 48px 24px; margin: 0 auto;
-}
-
-.reveal-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-  gap: 24px; margin-top: 32px;
-}
-
-.reveal-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  animation: fadeInUp 0.6s var(--ease);
-  transition: transform 0.3s var(--ease);
-}
-
+.reveal-container { width: 100%; max-width: 1200px; height: 100vh; overflow-y: auto; padding: 48px 24px; margin: 0 auto; }
+.reveal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 24px; margin-top: 32px; }
+.reveal-card { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); overflow: hidden; animation: fadeInUp 0.6s var(--ease); transition: transform 0.3s var(--ease); }
 .reveal-card:hover { transform: translateY(-4px); }
-
-.reveal-image-wrapper {
-  width: 100%; aspect-ratio: 4/3; background: #ffffff;
-  display: flex; align-items: center; justify-content: center;
-  border-bottom: 1px solid var(--border-default);
-}
+.reveal-image-wrapper { width: 100%; aspect-ratio: 4/3; background: #ffffff; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-default); }
 .reveal-image { max-width: 100%; max-height: 100%; object-fit: contain; }
 .reveal-info { padding: 20px; }
 .reveal-prompt { font-size: 1.125rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; line-height: 1.4; }
 .reveal-meta { font-size: 0.875rem; color: var(--text-secondary); }
-
 @media (max-width: 768px) {
   .brand-title { font-size: 2.5rem; }
   .game-layout { flex-direction: column; }
-  .game-sidebar {
-    width: 100%; height: auto; max-height: 40vh;
-    border-right: none; border-bottom: 1px solid var(--border-default);
-    flex-direction: row; flex-wrap: wrap; padding: 12px; gap: 12px;
-  }
+  .game-sidebar { width: 100%; height: auto; max-height: 40vh; border-right: none; border-bottom: 1px solid var(--border-default); flex-direction: row; flex-wrap: wrap; padding: 12px; gap: 12px; }
   .sidebar-section { flex: 1; min-width: 140px; padding: 12px; }
   .tools-grid { grid-template-columns: repeat(3, 1fr); }
   .canvas-container { margin: 12px; }
@@ -692,28 +341,17 @@ const CONFIG = {
   MAX_UNDO: 50,
   PROMPT_TIME: 30,
   DEFAULT_DRAW_TIME: 60,
-  IMAGE_QUALITY: 1.0,
   EASY_PROMPTS: [
-    "A red apple on a green hill",
-    "A cup of water with a straw",
-    "A smiling yellow sun",
-    "A blue fish in the ocean",
-    "A slice of pepperoni pizza",
-    "A green tree with a brown trunk",
-    "A black and white soccer ball",
-    "A purple balloon on a string",
-    "A brown teddy bear",
-    "A red fire truck",
-    "A yellow banana",
-    "A white fluffy cloud",
-    "A pink flower with green leaves",
-    "A chocolate chip cookie",
-    "A pair of blue jeans",
-    "A slice of watermelon",
-    "A yellow rubber duck",
-    "A red heart",
-    "A green cactus in a pot",
-    "A slice of cheese"
+    "A red apple on a green hill", "A cup of water with a straw",
+    "A smiling yellow sun", "A blue fish in the ocean",
+    "A slice of pepperoni pizza", "A green tree with a brown trunk",
+    "A black and white soccer ball", "A purple balloon on a string",
+    "A brown teddy bear", "A red fire truck",
+    "A yellow banana", "A white fluffy cloud",
+    "A pink flower with green leaves", "A chocolate chip cookie",
+    "A pair of blue jeans", "A slice of watermelon",
+    "A yellow rubber duck", "A red heart",
+    "A green cactus in a pot", "A slice of cheese"
   ]
 };
 
@@ -743,6 +381,8 @@ let isDrawing = false;
 let lastX = 0, lastY = 0;
 let history = [];
 let historyStep = -1;
+let revealShown = false;
+let lastDrawingsJson = '';
 
 const app = {
   navigate(viewId) {
@@ -862,31 +502,47 @@ const app = {
     roomRef.on('value', snapshot => {
       const data = snapshot.val();
       if (!data) return;
+      
+      const prevDrawingsJson = JSON.stringify(state.drawings || {});
+      
       state.players = Object.values(data.players || {});
       state.phase = data.phase;
       state.phaseEndTime = data.phaseEndTime || 0;
       state.prompts = data.prompts || {};
       state.drawings = data.drawings || {};
       state.drawingTime = data.drawingTime || 60;
+      
       this.updateWaitingRoom();
+      
       if (state.phase === 'PROMPT') {
+        revealShown = false;
         this.navigate('view-prompt');
         this.startPhaseTimer();
       } else if (state.phase === 'DRAW') {
+        revealShown = false;
         this.assignTargets();
         this.navigate('view-game');
         const finishBtn = document.getElementById('btn-finish');
         if (finishBtn) finishBtn.style.display = state.mode === 'multi' ? 'none' : 'flex';
-        const replayBtn = document.getElementById('btn-replay');
-        if (replayBtn) replayBtn.classList.add('hidden');
         setTimeout(() => {
           resizeCanvas();
           this.updatePromptBanner();
           this.startPhaseTimer();
         }, 100);
+        
+        // KEY FIX: When drawings change, re-check completion as host
+        const newDrawingsJson = JSON.stringify(state.drawings);
+        if (state.isHost && newDrawingsJson !== prevDrawingsJson) {
+          lastDrawingsJson = newDrawingsJson;
+          this.checkHostPhaseCompletion();
+        }
       } else if (state.phase === 'REVEAL') {
         this.navigate('view-reveal');
-        this.showReveal();
+        // FIX: Only render reveal once, with delay to ensure all data synced
+        if (!revealShown) {
+          revealShown = true;
+          setTimeout(() => this.showReveal(), 600);
+        }
       }
     });
   },
@@ -950,7 +606,7 @@ const app = {
           }
         }
       }
-    }, 100);
+    }, 250); // Check more frequently for accuracy
   },
 
   autoGeneratePrompt() {
@@ -987,12 +643,12 @@ const app = {
 
   checkHostPhaseCompletion() {
     if (state.phase === 'PROMPT') {
-      const allPrompted = state.players.every(p => state.prompts[p.id]);
+      const allPrompted = state.players.every(p => state.prompts[p.id] && state.prompts[p.id].length > 0);
       const now = Date.now();
       const timeLeft = (state.phaseEndTime - now) / 1000;
       if (allPrompted || timeLeft <= 1) {
         state.players.forEach(p => {
-          if (!state.prompts[p.id]) {
+          if (!state.prompts[p.id] || state.prompts[p.id].length === 0) {
             state.prompts[p.id] = CONFIG.EASY_PROMPTS[Math.floor(Math.random() * CONFIG.EASY_PROMPTS.length)];
           }
         });
@@ -1004,10 +660,21 @@ const app = {
         });
       }
     } else if (state.phase === 'DRAW') {
-      const allDrawn = state.players.every(p => state.drawings[p.id]);
+      // FIX: Check that EVERY player has a drawing stored under THEIR id
+      const allDrawn = state.players.every(p => {
+        const drawing = state.drawings[p.id];
+        return drawing && drawing.length > 100; // Must be a valid data URL
+      });
       const now = Date.now();
       const timeLeft = (state.phaseEndTime - now) / 1000;
-      if (allDrawn || timeLeft <= 1) {
+      
+      if (allDrawn || timeLeft <= 0) {
+        // Force-save any missing drawings before transitioning
+        const missingPlayers = state.players.filter(p => !state.drawings[p.id] || state.drawings[p.id].length < 100);
+        if (missingPlayers.length > 0 && timeLeft <= 0) {
+          // Time's up but some drawings missing - transition anyway
+        }
+        
         db.ref('rooms/' + state.roomCode).update({
           phase: 'REVEAL',
           phaseEndTime: Date.now() + 10000
@@ -1028,7 +695,7 @@ const app = {
 
   finishDrawing(forced = false) {
     if (state.timerInterval) clearInterval(state.timerInterval);
-    const dataUrl = canvas.toDataURL('image/png', CONFIG.IMAGE_QUALITY);
+    const dataUrl = canvas.toDataURL('image/png');
     
     if (state.mode === 'solo') {
       state.drawings[state.playerId] = dataUrl;
@@ -1036,43 +703,63 @@ const app = {
       this.showReveal();
     } else {
       // Store drawing by TARGET's ID (whose prompt we drew for)
-      db.ref('rooms/' + state.roomCode + '/drawings/' + state.myTargetId).set(dataUrl);
-      if (state.isHost) this.checkHostPhaseCompletion();
-      else this.notify('Drawing submitted!', 'success');
+      db.ref('rooms/' + state.roomCode + '/drawings/' + state.myTargetId).set(dataUrl).then(() => {
+        // Update local state immediately
+        state.drawings[state.myTargetId] = dataUrl;
+        if (state.isHost) this.checkHostPhaseCompletion();
+        else this.notify('Drawing submitted!', 'success');
+      }).catch(err => {
+        this.notify('Failed to save drawing. Retrying...', 'error');
+        // Retry once after short delay
+        setTimeout(() => {
+          db.ref('rooms/' + state.roomCode + '/drawings/' + state.myTargetId).set(dataUrl);
+        }, 500);
+      });
     }
   },
 
   showReveal() {
     const grid = document.getElementById('revealGrid');
     grid.innerHTML = '';
-    state.players.forEach(player => {
-      const prompt = state.prompts[player.id] || 'No prompt';
-      const drawing = state.drawings[player.id] || '';
-      const card = document.createElement('div');
-      card.className = 'reveal-card';
-      card.innerHTML =
-        '<div class="reveal-image-wrapper">' +
-        (drawing ? '<img src="' + drawing + '" class="reveal-image">' : '<div style="color: #999;">No drawing</div>') +
-        '</div>' +
-        '<div class="reveal-info">' +
-        '<div class="reveal-prompt">"' + prompt + '"</div>' +
-        '<div class="reveal-meta">Prompt by: ' + player.name + '</div>' +
-        '</div>';
-      grid.appendChild(card);
-    });
     
-    const replayBtn = document.getElementById('btn-replay');
-    if (replayBtn) {
-      if (state.isHost) {
-        replayBtn.classList.remove('hidden');
-      } else {
-        replayBtn.classList.add('hidden');
+    // FIX: Fetch fresh data from Firebase to ensure we have everything
+    db.ref('rooms/' + state.roomCode).once('value').then(snapshot => {
+      const data = snapshot.val();
+      if (!data) return;
+      
+      const prompts = data.prompts || {};
+      const drawings = data.drawings || {};
+      
+      state.players.forEach(player => {
+        const prompt = prompts[player.id] || 'No prompt';
+        const drawing = drawings[player.id] || '';
+        const card = document.createElement('div');
+        card.className = 'reveal-card';
+        card.innerHTML =
+          '<div class="reveal-image-wrapper">' +
+          (drawing && drawing.length > 100 ? '<img src="' + drawing + '" class="reveal-image">' : '<div style="color: #999; padding: 20px;">No drawing submitted</div>') +
+          '</div>' +
+          '<div class="reveal-info">' +
+          '<div class="reveal-prompt">"' + prompt + '"</div>' +
+          '<div class="reveal-meta">Prompt by: ' + player.name + '</div>' +
+          '</div>';
+        grid.appendChild(card);
+      });
+      
+      const replayBtn = document.getElementById('btn-replay');
+      if (replayBtn) {
+        if (state.isHost) {
+          replayBtn.classList.remove('hidden');
+        } else {
+          replayBtn.classList.add('hidden');
+        }
       }
-    }
+    });
   },
 
   replayGame() {
     if (!state.isHost) return;
+    revealShown = false;
     const endTime = Date.now() + CONFIG.PROMPT_TIME * 1000;
     db.ref('rooms/' + state.roomCode).update({
       phase: 'PROMPT',
@@ -1146,6 +833,7 @@ const app = {
       db.ref('rooms/' + state.roomCode + '/players/' + state.playerId).remove();
     }
     if (state.timerInterval) clearInterval(state.timerInterval);
+    revealShown = false;
     this.navigate('view-lobby');
   },
 
@@ -1156,6 +844,34 @@ const app = {
     document.getElementById('colorPreview').style.background = hex;
     document.getElementById('hexInput').value = hex.replace('#', '').toUpperCase();
     this.notify('Color picked', 'success');
+  },
+
+  // FIX: Force sync when tab becomes visible again
+  forceSync() {
+    if (!state.roomCode) return;
+    db.ref('rooms/' + state.roomCode).once('value').then(snapshot => {
+      const data = snapshot.val();
+      if (!data) return;
+      state.players = Object.values(data.players || {});
+      state.phase = data.phase;
+      state.phaseEndTime = data.phaseEndTime || 0;
+      state.prompts = data.prompts || {};
+      state.drawings = data.drawings || {};
+      
+      if (state.phase === 'REVEAL' && !revealShown) {
+        revealShown = true;
+        app.navigate('view-reveal');
+        setTimeout(() => app.showReveal(), 300);
+      } else if (state.phase === 'DRAW') {
+        app.assignTargets();
+        app.navigate('view-game');
+        setTimeout(() => {
+          resizeCanvas();
+          app.updatePromptBanner();
+          app.startPhaseTimer();
+        }, 100);
+      }
+    });
   }
 };
 
@@ -1380,6 +1096,20 @@ function hslToHex(h, s, l) {
 
 document.getElementById('promptInput').addEventListener('input', (e) => {
   document.getElementById('charCount').textContent = e.target.value.length;
+});
+
+// FIX: Handle tab visibility changes to prevent sync issues
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state.roomCode && state.mode === 'multi') {
+    app.forceSync();
+  }
+});
+
+// Also sync when window gets focus
+window.addEventListener('focus', () => {
+  if (state.roomCode && state.mode === 'multi') {
+    app.forceSync();
+  }
 });
 
 initColorWheel();

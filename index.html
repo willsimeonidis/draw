@@ -692,7 +692,8 @@ body::before {
         <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Time Remaining</div>
         <div class="timer-display" id="gameTimer">0:00</div>
       </div>
-      <button class="btn btn-primary btn-sm" onclick="app.finishDrawing()" style="width: auto; padding: 10px 24px;">✓ Submit</button>
+      <!-- Submit button hidden in multiplayer via JS to prevent sync glitches -->
+      <button class="btn btn-primary btn-sm" id="btn-finish" onclick="app.finishDrawing()" style="width: auto; padding: 10px 24px;">✓ Submit</button>
     </header>
     <div class="prompt-banner">
       <div class="prompt-label">Current Objective</div>
@@ -843,6 +844,17 @@ const app = {
     document.getElementById('timeDisplay').textContent = state.noTimer ? '∞' : state.drawingTime + 's';
   },
 
+  updatePromptBanner() {
+    const targetPlayer = state.players.find(p => p.id === state.myTargetId);
+    const promptText = state.prompts[state.myTargetId] || 'Unknown';
+    const authorName = targetPlayer ? targetPlayer.name : 'Unknown';
+    
+    const promptEl = document.getElementById('activePrompt');
+    const authorEl = document.getElementById('activeAuthor');
+    if (promptEl) promptEl.textContent = promptText;
+    if (authorEl) authorEl.textContent = authorName;
+  },
+
   startSolo() {
     state.mode = 'solo';
     state.playerName = 'You';
@@ -851,7 +863,7 @@ const app = {
     state.noTimer = document.getElementById('noTimerCheck').checked;
     
     this.navigate('view-prompt');
-    document.getElementById('promptTimer').textContent = state.noTimer ? '∞' : app.formatTime(CONFIG.PROMPT_TIME);
+    document.getElementById('promptTimer').textContent = state.noTimer ? '∞' : this.formatTime(CONFIG.PROMPT_TIME);
   },
 
   createRoom() {
@@ -924,8 +936,16 @@ const app = {
       } else if (state.phase === 'DRAW') {
         this.assignTargets();
         this.navigate('view-game');
+        
+        // Hide submit button in multiplayer to prevent sync glitches
+        const finishBtn = document.getElementById('btn-finish');
+        if (finishBtn) {
+          finishBtn.style.display = state.mode === 'multi' ? 'none' : 'flex';
+        }
+
         setTimeout(() => {
           resizeCanvas();
+          this.updatePromptBanner(); // Ensures prompt shows up correctly
           this.startPhaseTimer();
         }, 100);
       } else if (state.phase === 'REVEAL') {
@@ -973,24 +993,29 @@ const app = {
     
     state.timerInterval = setInterval(() => {
       const now = Date.now();
-      const timeLeft = Math.max(0, (state.phaseEndTime - now) / 1000);
       
       if (state.phase === 'PROMPT') {
+        const timeLeft = Math.max(0, (state.phaseEndTime - now) / 1000);
         document.getElementById('promptTimer').textContent = state.noTimer ? '∞' : this.formatTime(timeLeft);
         if (timeLeft <= 0 && !state.noTimer) {
           clearInterval(state.timerInterval);
           this.submitPrompt(true);
         }
       } else if (state.phase === 'DRAW') {
-        document.getElementById('gameTimer').textContent = this.formatTime(timeLeft);
-        const el = document.getElementById('gameTimer');
-        el.classList.remove('warning', 'danger');
-        if (timeLeft <= 10) el.classList.add('danger');
-        else if (timeLeft <= 30) el.classList.add('warning');
-        
-        if (timeLeft <= 0) {
-          clearInterval(state.timerInterval);
-          this.finishDrawing(true);
+        if (state.noTimer) {
+          document.getElementById('gameTimer').textContent = '∞';
+        } else {
+          const timeLeft = Math.max(0, (state.phaseEndTime - now) / 1000);
+          document.getElementById('gameTimer').textContent = this.formatTime(timeLeft);
+          const el = document.getElementById('gameTimer');
+          el.classList.remove('warning', 'danger');
+          if (timeLeft <= 10) el.classList.add('danger');
+          else if (timeLeft <= 30) el.classList.add('warning');
+          
+          if (timeLeft <= 0) {
+            clearInterval(state.timerInterval);
+            this.finishDrawing(true);
+          }
         }
       }
     }, 100);
@@ -1016,8 +1041,13 @@ const app = {
       state.phase = 'DRAW';
       state.phaseEndTime = Date.now() + (state.noTimer ? 999999999 : state.drawingTime * 1000);
       this.navigate('view-game');
+      
+      const finishBtn = document.getElementById('btn-finish');
+      if (finishBtn) finishBtn.style.display = 'flex';
+
       setTimeout(() => {
         resizeCanvas();
+        this.updatePromptBanner(); // Ensures prompt shows up correctly in solo
         this.startPhaseTimer();
       }, 100);
     } else {
@@ -1034,7 +1064,6 @@ const app = {
       const timeLeft = (state.phaseEndTime - now) / 1000;
       
       if (allPrompted || timeLeft <= 1) {
-        // Fill missing prompts with easy ones
         state.players.forEach(p => {
           if (!state.prompts[p.id]) {
             state.prompts[p.id] = CONFIG.EASY_PROMPTS[Math.floor(Math.random() * CONFIG.EASY_PROMPTS.length)];
@@ -1065,7 +1094,6 @@ const app = {
   assignTargets() {
     const ids = state.players.map(p => p.id);
     ids.forEach((id, index) => {
-      // Player i draws the prompt of Player (i + 1) % length
       const targetIdx = (index + 1) % ids.length;
       if (id === state.playerId) {
         state.myTargetId = ids[targetIdx];
@@ -1214,11 +1242,19 @@ function restoreState(dataUrl) {
   img.src = dataUrl;
 }
 
+// FIXED: Robust coordinate mapping prevents cursor glitching/offset issues
 function getCoords(e) {
   const rect = canvas.getBoundingClientRect();
   const clientX = e.touches ? e.touches[0].clientX : e.clientX;
   const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  return { x: clientX - rect.left, y: clientY - rect.top };
+  
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  
+  return { 
+    x: (clientX - rect.left) * scaleX, 
+    y: (clientY - rect.top) * scaleY 
+  };
 }
 
 function startDraw(e) {
@@ -1278,15 +1314,15 @@ function floodFill(startX, startY, fillColor) {
   const width = canvas.width;
   const height = canvas.height;
   const startIdx = (startY * width + startX) * 4;
-  const startR = data[startIdx], startG = data[startIdx + 1], startB = data[startIdx + 2];
+  const startR = data[startIdx], startG = data[startIdx + 1], startB = data[startIdx + 2], startA = data[startIdx + 3];
   
   const hex = fillColor.replace('#', '');
   const fillR = parseInt(hex.substring(0, 2), 16);
   const fillG = parseInt(hex.substring(2, 4), 16);
   const fillB = parseInt(hex.substring(4, 6), 16);
-  const fillA = Math.round((opacity / 100) * 255); // APPLY TRANSPARENCY
+  const fillA = Math.round((opacity / 100) * 255); // Applies transparency to fill
   
-  if (startR === fillR && startG === fillG && startB === fillB && data[startIdx+3] === fillA) return;
+  if (startR === fillR && startG === fillG && startB === fillB && startA === fillA) return;
   
   const stack = [[startX, startY]];
   const visited = new Uint8Array(width * height);
@@ -1300,7 +1336,7 @@ function floodFill(startX, startY, fillColor) {
       data[idx] = fillR;
       data[idx + 1] = fillG;
       data[idx + 2] = fillB;
-      data[idx + 3] = fillA; // TRANSPARENCY APPLIED HERE
+      data[idx + 3] = fillA;
       stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
     }
   }

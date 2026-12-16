@@ -9,9 +9,6 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
 <style>
-/* ==========================================================================
-   PREMIUM DESIGN SYSTEM
-   ========================================================================== */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
@@ -45,7 +42,6 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Animated Background */
 body::before {
   content: '';
   position: fixed;
@@ -82,9 +78,6 @@ body::before {
 
 .hidden { display: none !important; }
 
-/* ==========================================================================
-   LAYOUTS
-   ========================================================================== */
 .view-container {
   width: 100%;
   height: 100%;
@@ -110,9 +103,6 @@ body::before {
   animation: fadeInUp 0.5s var(--ease);
 }
 
-/* ==========================================================================
-   TYPOGRAPHY
-   ========================================================================== */
 .brand-title {
   font-size: 3.5rem;
   font-weight: 800;
@@ -140,9 +130,6 @@ body::before {
   text-align: center;
 }
 
-/* ==========================================================================
-   COMPONENTS
-   ========================================================================== */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -222,7 +209,6 @@ body::before {
 .lobby-card h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 6px; position: relative; z-index: 1; }
 .lobby-card p { color: var(--text-secondary); font-size: 0.95rem; position: relative; z-index: 1; }
 
-/* Forms */
 .form-group { margin-bottom: 24px; }
 
 .form-label {
@@ -258,7 +244,6 @@ body::before {
 .input-row { display: flex; gap: 12px; }
 .input-row .form-input { flex: 1; }
 
-/* Time Adjuster */
 .time-adjuster {
   display: flex;
   align-items: center;
@@ -314,9 +299,6 @@ body::before {
   cursor: pointer;
 }
 
-/* ==========================================================================
-   GAME LAYOUT
-   ========================================================================== */
 .game-sidebar {
   width: 280px;
   background: var(--bg-surface);
@@ -371,7 +353,6 @@ body::before {
 .tool-btn.active { background: rgba(99, 102, 241, 0.15); border-color: var(--accent); color: var(--accent); }
 .tool-icon { font-size: 1.5rem; }
 
-/* Color Picker */
 .color-picker-layout { display: flex; gap: 12px; align-items: flex-start; }
 .wheel-container { flex: 1; aspect-ratio: 1; position: relative; }
 #colorWheelCanvas { width: 100%; height: 100%; border-radius: 50%; cursor: crosshair; border: 2px solid var(--border-default); }
@@ -437,9 +418,6 @@ body::before {
 
 #drawCanvas { display: block; width: 100%; height: 100%; }
 
-/* ==========================================================================
-   NOTIFICATIONS & REVEAL
-   ========================================================================== */
 .notification-container {
   position: fixed; top: 24px; right: 24px; z-index: 9999;
   display: flex; flex-direction: column; gap: 12px;
@@ -491,9 +469,6 @@ body::before {
 .reveal-prompt { font-size: 1.125rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; line-height: 1.4; }
 .reveal-meta { font-size: 0.875rem; color: var(--text-secondary); }
 
-/* ==========================================================================
-   RESPONSIVE
-   ========================================================================== */
 @media (max-width: 768px) {
   .brand-title { font-size: 2.5rem; }
   .game-layout { flex-direction: column; }
@@ -515,11 +490,9 @@ body::before {
 
 <div class="notification-container" id="notificationContainer"></div>
 
-<!-- LOBBY -->
 <div class="view-container" id="view-lobby">
   <div class="content-wrapper">
     <h1 class="brand-title">ArtChain</h1>
-    
     <div class="lobby-card" onclick="app.navigate('view-solo-setup')">
       <h3>🎨 Single Player</h3>
       <p>Practice drawing with custom prompts</p>
@@ -535,12 +508,10 @@ body::before {
   </div>
 </div>
 
-<!-- SOLO SETUP -->
 <div class="view-container hidden" id="view-solo-setup">
   <div class="content-wrapper">
     <h2 class="section-title">Single Player</h2>
     <p class="section-desc">Configure your session</p>
-    
     <div class="form-group">
       <label class="form-label">Drawing Time</label>
       <div class="time-adjuster">
@@ -553,18 +524,15 @@ body::before {
         <span>No Time Limit</span>
       </label>
     </div>
-    
     <button class="btn btn-primary" onclick="app.startSolo()">Begin Practice</button>
     <button class="btn btn-ghost" onclick="app.navigate('view-lobby')" style="margin-top: 12px;">Return</button>
   </div>
 </div>
 
-<!-- CREATE ROOM -->
 <div class="view-container hidden" id="view-create">
   <div class="content-wrapper">
     <h2 class="section-title">Host Session</h2>
     <p class="section-desc">Set up your workspace</p>
-    
     <div class="form-group">
       <label class="form-label">Your Name</label>
       <input type="text" class="form-input" id="createName" placeholder="Enter your name" maxlength="20">
@@ -584,18 +552,15 @@ body::before {
         <button class="btn-adjust" onclick="app.adjustTime(30)">+</button>
       </div>
     </div>
-    
     <button class="btn btn-primary" onclick="app.createRoom()">Create Room</button>
     <button class="btn btn-ghost" onclick="app.navigate('view-lobby')" style="margin-top: 12px;">Return</button>
   </div>
 </div>
 
-<!-- JOIN ROOM -->
 <div class="view-container hidden" id="view-join">
   <div class="content-wrapper">
     <h2 class="section-title">Join Session</h2>
     <p class="section-desc">Connect to an existing workspace</p>
-    
     <div class="form-group">
       <label class="form-label">Your Name</label>
       <input type="text" class="form-input" id="joinName" placeholder="Enter your name" maxlength="20">
@@ -604,13 +569,11 @@ body::before {
       <label class="form-label">Room Code</label>
       <input type="text" class="form-input" id="joinCode" placeholder="Enter code" maxlength="20" style="text-transform: uppercase;">
     </div>
-    
     <button class="btn btn-primary" onclick="app.joinRoom()">Join Room</button>
     <button class="btn btn-ghost" onclick="app.navigate('view-lobby')" style="margin-top: 12px;">Return</button>
   </div>
 </div>
 
-<!-- WAITING ROOM -->
 <div class="view-container hidden" id="view-waiting">
   <div class="content-wrapper text-center">
     <div style="background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: 32px; margin-bottom: 32px;">
@@ -624,7 +587,6 @@ body::before {
   </div>
 </div>
 
-<!-- PROMPT -->
 <div class="view-container hidden" id="view-prompt">
   <div class="content-wrapper">
     <div class="text-center" style="margin-bottom: 32px;">
@@ -643,7 +605,6 @@ body::before {
   </div>
 </div>
 
-<!-- GAME -->
 <div class="game-layout hidden" id="view-game">
   <aside class="game-sidebar">
     <div class="sidebar-section">
@@ -659,15 +620,15 @@ body::before {
       <div class="sidebar-title">Properties</div>
       <div style="margin-bottom: 16px;">
         <label class="form-label" style="font-size: 0.7rem; margin-bottom: 4px;">Brush: <span id="brushSizeVal">5</span>px</label>
-        <input type="range" class="slider-track" id="brushSize" min="1" max="50" value="5" oninput="app.updateBrushSize(this.value)" style="width:100%; accent-color: var(--accent);">
+        <input type="range" id="brushSize" min="1" max="50" value="5" oninput="app.updateBrushSize(this.value)" style="width:100%; accent-color: var(--accent);">
       </div>
       <div style="margin-bottom: 16px;">
         <label class="form-label" style="font-size: 0.7rem; margin-bottom: 4px;">Opacity: <span id="opacityVal">100</span>%</label>
-        <input type="range" class="slider-track" id="opacity" min="10" max="100" value="100" oninput="app.updateOpacity(this.value)" style="width:100%; accent-color: var(--accent);">
+        <input type="range" id="opacity" min="10" max="100" value="100" oninput="app.updateOpacity(this.value)" style="width:100%; accent-color: var(--accent);">
       </div>
       <div>
         <label class="form-label" style="font-size: 0.7rem; margin-bottom: 4px;">Eraser: <span id="eraserSizeVal">10</span>px</label>
-        <input type="range" class="slider-track" id="eraserSize" min="5" max="100" value="10" oninput="app.updateEraserSize(this.value)" style="width:100%; accent-color: var(--accent);">
+        <input type="range" id="eraserSize" min="5" max="100" value="10" oninput="app.updateEraserSize(this.value)" style="width:100%; accent-color: var(--accent);">
       </div>
     </div>
     <div class="sidebar-section">
@@ -692,7 +653,6 @@ body::before {
         <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Time Remaining</div>
         <div class="timer-display" id="gameTimer">0:00</div>
       </div>
-      <!-- Submit button hidden in multiplayer via JS to prevent sync glitches -->
       <button class="btn btn-primary btn-sm" id="btn-finish" onclick="app.finishDrawing()" style="width: auto; padding: 10px 24px;">✓ Submit</button>
     </header>
     <div class="prompt-banner">
@@ -704,7 +664,6 @@ body::before {
   </main>
 </div>
 
-<!-- REVEAL -->
 <div class="reveal-container hidden" id="view-reveal">
   <div class="text-center" style="margin-bottom: 48px;">
     <h1 class="brand-title" style="font-size: 2.5rem; margin-bottom: 16px;">Session Complete</h1>
@@ -715,9 +674,6 @@ body::before {
 </div>
 
 <script>
-// ==========================================================================
-// FIREBASE CONFIGURATION
-// ==========================================================================
 const firebaseConfig = {
   apiKey: "AIzaSyC9zxo0RvnDlTUwC40Uxvq8ert5ACRmW1k",
   authDomain: "artchain-686b8.firebaseapp.com",
@@ -731,9 +687,6 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
-// ==========================================================================
-// STATE & CONFIG
-// ==========================================================================
 const CONFIG = {
   MAX_UNDO: 50,
   PROMPT_TIME: 30,
@@ -790,9 +743,6 @@ let lastX = 0, lastY = 0;
 let history = [];
 let historyStep = -1;
 
-// ==========================================================================
-// APP CONTROLLER
-// ==========================================================================
 const app = {
   navigate(viewId) {
     document.querySelectorAll('.view-container, .game-layout, .reveal-container').forEach(el => el.classList.add('hidden'));
@@ -834,9 +784,7 @@ const app = {
     if (val < 30) val = 30;
     if (val > 600) val = 600;
     el.textContent = val + 's';
-    
-    if (isSolo) state.drawingTime = val;
-    else state.drawingTime = val;
+    state.drawingTime = val;
   },
 
   toggleNoTimer() {
@@ -848,7 +796,6 @@ const app = {
     const targetPlayer = state.players.find(p => p.id === state.myTargetId);
     const promptText = state.prompts[state.myTargetId] || 'Unknown';
     const authorName = targetPlayer ? targetPlayer.name : 'Unknown';
-    
     const promptEl = document.getElementById('activePrompt');
     const authorEl = document.getElementById('activeAuthor');
     if (promptEl) promptEl.textContent = promptText;
@@ -856,34 +803,24 @@ const app = {
   },
 
   startSolo() {
-  state.mode = 'solo';
-  state.playerName = 'You';
-  state.players = [{ id: state.playerId, name: 'You' }];
-  state.myTargetId = state.playerId;
-  state.noTimer = document.getElementById('noTimerCheck').checked;
-  
-  this.navigate('view-prompt');
-  document.getElementById('promptTimer').textContent = state.noTimer ? '∞' : this.formatTime(CONFIG.PROMPT_TIME);
-  
-  // Ensure submit button is visible for solo mode
-  const finishBtn = document.getElementById('btn-finish');
-  if (finishBtn) {
-    finishBtn.style.display = 'flex';
-    finishBtn.style.visibility = 'visible';
-  }
-}
+    state.mode = 'solo';
+    state.playerName = 'You';
+    state.players = [{ id: state.playerId, name: 'You' }];
+    state.myTargetId = state.playerId;
+    state.noTimer = document.getElementById('noTimerCheck').checked;
+    this.navigate('view-prompt');
+    document.getElementById('promptTimer').textContent = state.noTimer ? '∞' : this.formatTime(CONFIG.PROMPT_TIME);
+  },
 
   createRoom() {
     const name = document.getElementById('createName').value.trim() || 'Host';
     const code = document.getElementById('createCode').value.trim().toUpperCase();
     if (!code) return this.notify('Please enter a room code', 'error');
-    
     state.mode = 'multi';
     state.isHost = true;
     state.playerName = name;
     state.roomCode = code;
     state.players = [{ id: state.playerId, name: name }];
-    
     db.ref('rooms/' + code).set({
       host: state.playerId,
       players: { [state.playerId]: { id: state.playerId, name: name } },
@@ -903,15 +840,12 @@ const app = {
     const name = document.getElementById('joinName').value.trim() || 'Player';
     const code = document.getElementById('joinCode').value.trim().toUpperCase();
     if (!code) return this.notify('Please enter a room code', 'error');
-    
     state.mode = 'multi';
     state.isHost = false;
     state.playerName = name;
     state.roomCode = code;
-    
     db.ref('rooms/' + code).once('value').then(snapshot => {
       if (!snapshot.exists()) return this.notify('Room not found', 'error');
-      
       db.ref('rooms/' + code + '/players/' + state.playerId).set({
         id: state.playerId, name: name
       }).then(() => {
@@ -927,32 +861,24 @@ const app = {
     roomRef.on('value', snapshot => {
       const data = snapshot.val();
       if (!data) return;
-      
       state.players = Object.values(data.players || {});
       state.phase = data.phase;
       state.phaseEndTime = data.phaseEndTime || 0;
       state.prompts = data.prompts || {};
       state.drawings = data.drawings || {};
       state.drawingTime = data.drawingTime || 60;
-      
       this.updateWaitingRoom();
-      
       if (state.phase === 'PROMPT') {
         this.navigate('view-prompt');
         this.startPhaseTimer();
       } else if (state.phase === 'DRAW') {
         this.assignTargets();
         this.navigate('view-game');
-        
-        // Hide submit button in multiplayer to prevent sync glitches
         const finishBtn = document.getElementById('btn-finish');
-        if (finishBtn) {
-          finishBtn.style.display = state.mode === 'multi' ? 'none' : 'flex';
-        }
-
+        if (finishBtn) finishBtn.style.display = state.mode === 'multi' ? 'none' : 'flex';
         setTimeout(() => {
           resizeCanvas();
-          this.updatePromptBanner(); // Ensures prompt shows up correctly
+          this.updatePromptBanner();
           this.startPhaseTimer();
         }, 100);
       } else if (state.phase === 'REVEAL') {
@@ -972,7 +898,6 @@ const app = {
       p.name.charAt(0).toUpperCase() + '</div>' +
       '<div style="flex: 1; font-weight: 600;">' + p.name + (p.id === state.playerId ? ' (You)' : '') + '</div></div>'
     ).join('');
-    
     if (state.isHost) document.getElementById('btn-start-game').classList.remove('hidden');
   },
 
@@ -986,7 +911,6 @@ const app = {
 
   startMultiplayerGame() {
     if (state.players.length < 2) return this.notify('Need at least 2 players', 'warning');
-    
     const endTime = Date.now() + CONFIG.PROMPT_TIME * 1000;
     db.ref('rooms/' + state.roomCode).update({
       phase: 'PROMPT',
@@ -997,10 +921,8 @@ const app = {
 
   startPhaseTimer() {
     if (state.timerInterval) clearInterval(state.timerInterval);
-    
     state.timerInterval = setInterval(() => {
       const now = Date.now();
-      
       if (state.phase === 'PROMPT') {
         const timeLeft = Math.max(0, (state.phaseEndTime - now) / 1000);
         document.getElementById('promptTimer').textContent = state.noTimer ? '∞' : this.formatTime(timeLeft);
@@ -1009,7 +931,7 @@ const app = {
           this.submitPrompt(true);
         }
       } else if (state.phase === 'DRAW') {
-        if (state.noTimer) {
+        if (state.noTimer && state.mode === 'solo') {
           document.getElementById('gameTimer').textContent = '∞';
         } else {
           const timeLeft = Math.max(0, (state.phaseEndTime - now) / 1000);
@@ -1018,7 +940,6 @@ const app = {
           el.classList.remove('warning', 'danger');
           if (timeLeft <= 10) el.classList.add('danger');
           else if (timeLeft <= 30) el.classList.add('warning');
-          
           if (timeLeft <= 0) {
             clearInterval(state.timerInterval);
             this.finishDrawing(true);
@@ -1041,28 +962,19 @@ const app = {
     } else if (!text) {
       return this.notify('Please enter a prompt', 'error');
     }
-    
     state.prompts[state.playerId] = text;
-    
     if (state.mode === 'solo') {
-  state.phase = 'DRAW';
-  state.phaseEndTime = Date.now() + (state.noTimer ? 999999999 : state.drawingTime * 1000);
-  this.navigate('view-game');
-  
-  // Explicitly show submit button in solo mode
-  const finishBtn = document.getElementById('btn-finish');
-  if (finishBtn) {
-    finishBtn.style.display = 'flex';
-    finishBtn.style.visibility = 'visible';
-    finishBtn.style.opacity = '1';
-  }
-
-  setTimeout(() => {
-    resizeCanvas();
-    this.updatePromptBanner();
-    this.startPhaseTimer();
-  }, 100);
-} else {
+      state.phase = 'DRAW';
+      state.phaseEndTime = Date.now() + (state.noTimer ? 999999999 : state.drawingTime * 1000);
+      this.navigate('view-game');
+      const finishBtn = document.getElementById('btn-finish');
+      if (finishBtn) finishBtn.style.display = 'flex';
+      setTimeout(() => {
+        resizeCanvas();
+        this.updatePromptBanner();
+        this.startPhaseTimer();
+      }, 100);
+    } else {
       db.ref('rooms/' + state.roomCode + '/prompts/' + state.playerId).set(text);
       if (state.isHost) this.checkHostPhaseCompletion();
       else this.notify('Prompt submitted', 'success');
@@ -1074,14 +986,12 @@ const app = {
       const allPrompted = state.players.every(p => state.prompts[p.id]);
       const now = Date.now();
       const timeLeft = (state.phaseEndTime - now) / 1000;
-      
       if (allPrompted || timeLeft <= 1) {
         state.players.forEach(p => {
           if (!state.prompts[p.id]) {
             state.prompts[p.id] = CONFIG.EASY_PROMPTS[Math.floor(Math.random() * CONFIG.EASY_PROMPTS.length)];
           }
         });
-        
         const drawEndTime = Date.now() + state.drawingTime * 1000;
         db.ref('rooms/' + state.roomCode).update({
           prompts: state.prompts,
@@ -1093,7 +1003,6 @@ const app = {
       const allDrawn = state.players.every(p => state.drawings[p.id]);
       const now = Date.now();
       const timeLeft = (state.phaseEndTime - now) / 1000;
-      
       if (allDrawn || timeLeft <= 1) {
         db.ref('rooms/' + state.roomCode).update({
           phase: 'REVEAL',
@@ -1117,7 +1026,6 @@ const app = {
     if (state.timerInterval) clearInterval(state.timerInterval);
     const dataUrl = canvas.toDataURL('image/jpeg', CONFIG.IMAGE_QUALITY);
     state.drawings[state.playerId] = dataUrl;
-    
     if (state.mode === 'solo') {
       state.phase = 'REVEAL';
       this.showReveal();
@@ -1134,7 +1042,6 @@ const app = {
     state.players.forEach(player => {
       const prompt = state.prompts[player.id] || 'No prompt';
       const drawing = state.drawings[player.id] || '';
-      
       const card = document.createElement('div');
       card.className = 'reveal-card';
       card.innerHTML =
@@ -1206,7 +1113,7 @@ const app = {
       }
     }
   },
-  
+
   returnToLobby() {
     if (state.roomCode) {
       db.ref('rooms/' + state.roomCode + '/players/' + state.playerId).remove();
@@ -1214,7 +1121,7 @@ const app = {
     if (state.timerInterval) clearInterval(state.timerInterval);
     this.navigate('view-lobby');
   },
-  
+
   pickColor(x, y) {
     const pixel = ctx.getImageData(x, y, 1, 1).data;
     const hex = '#' + [pixel[0], pixel[1], pixel[2]].map(v => v.toString(16).padStart(2, '0')).join('');
@@ -1225,9 +1132,6 @@ const app = {
   }
 };
 
-// ==========================================================================
-// CANVAS ENGINE
-// ==========================================================================
 const canvas = document.getElementById('drawCanvas');
 const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
@@ -1254,19 +1158,13 @@ function restoreState(dataUrl) {
   img.src = dataUrl;
 }
 
-// FIXED: Robust coordinate mapping prevents cursor glitching/offset issues
 function getCoords(e) {
   const rect = canvas.getBoundingClientRect();
   const clientX = e.touches ? e.touches[0].clientX : e.clientX;
   const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  
   const scaleX = canvas.width / rect.width;
   const scaleY = canvas.height / rect.height;
-  
-  return { 
-    x: (clientX - rect.left) * scaleX, 
-    y: (clientY - rect.top) * scaleY 
-  };
+  return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
 }
 
 function startDraw(e) {
@@ -1286,7 +1184,6 @@ function draw(e) {
   ctx.globalAlpha = opacity / 100;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  
   if (currentTool === 'eraser') {
     ctx.globalCompositeOperation = 'destination-out';
     ctx.lineWidth = eraserSize;
@@ -1295,12 +1192,10 @@ function draw(e) {
     ctx.strokeStyle = currentColor;
     ctx.lineWidth = brushSize;
   }
-  
   ctx.beginPath();
   ctx.moveTo(lastX, lastY);
   ctx.lineTo(coords.x, coords.y);
   ctx.stroke();
-  
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
   lastX = coords.x;
@@ -1327,15 +1222,12 @@ function floodFill(startX, startY, fillColor) {
   const height = canvas.height;
   const startIdx = (startY * width + startX) * 4;
   const startR = data[startIdx], startG = data[startIdx + 1], startB = data[startIdx + 2], startA = data[startIdx + 3];
-  
   const hex = fillColor.replace('#', '');
   const fillR = parseInt(hex.substring(0, 2), 16);
   const fillG = parseInt(hex.substring(2, 4), 16);
   const fillB = parseInt(hex.substring(4, 6), 16);
-  const fillA = Math.round((opacity / 100) * 255); // Applies transparency to fill
-  
+  const fillA = Math.round((opacity / 100) * 255);
   if (startR === fillR && startG === fillG && startB === fillB && startA === fillA) return;
-  
   const stack = [[startX, startY]];
   const visited = new Uint8Array(width * height);
   while (stack.length > 0) {
@@ -1355,9 +1247,6 @@ function floodFill(startX, startY, fillColor) {
   ctx.putImageData(imageData, 0, 0);
 }
 
-// ==========================================================================
-// COLOR ENGINE
-// ==========================================================================
 const colorWheelCanvas = document.getElementById('colorWheelCanvas');
 const colorWheelCtx = colorWheelCanvas.getContext('2d');
 const lightnessCanvas = document.getElementById('lightnessCanvas');
@@ -1462,9 +1351,6 @@ function hslToHex(h, s, l) {
   return '#' + f(0) + f(8) + f(4);
 }
 
-// ==========================================================================
-// INITIALIZATION
-// ==========================================================================
 document.getElementById('promptInput').addEventListener('input', (e) => {
   document.getElementById('charCount').textContent = e.target.value.length;
 });
